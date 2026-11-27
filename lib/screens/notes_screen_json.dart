@@ -16,6 +16,8 @@ import '../widgets/components/bottom_spacer.dart';
 import '../widgets/bottom_sheets/reusable_bottom_sheet.dart';
 import '../widgets/bottom_sheets/classe_choice_bottom_sheet.dart';
 import '../widgets/components/custom_error_state.dart';
+import '../widgets/module_guard.dart';
+import '../services/module_access_service.dart';
 import '../widgets/scroll_to_top_fab.dart';
 
 /// Écran "Mes Notes", branché sur l'API de consultation
@@ -99,11 +101,19 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
 
   late ScrollController _scrollController;
 
+  /// Reconstruit l'écran quand l'accès à un module change (ex. juste après
+  /// un achat d'abonnement) — notamment pour "details-notes", voir
+  /// `_buildNoteItem`.
+  late final StreamSubscription<void> _moduleAccessSubscription;
+
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_handleScrollForChangeFab);
+    _moduleAccessSubscription = ModuleAccessService().onAccessChanged.listen((_) {
+      if (mounted) setState(() {});
+    });
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -119,6 +129,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
 
   @override
   void dispose() {
+    _moduleAccessSubscription.cancel();
     _scrollController.removeListener(_handleScrollForChangeFab);
     _scrollController.dispose();
     _fadeController.dispose();
@@ -1567,6 +1578,12 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: isExpanded
+                  ? Border.all(color: AppColors.primary.withOpacity(0.4), width: 1.2)
+                  : null,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1746,6 +1763,16 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                           ],
                         ),
                         const SizedBox(height: 10),
+                        // "Détail des notes" (le détail de chaque évaluation
+                        // d'une matière, pas juste coefficient/rang/moyenne/
+                        // appréciation déjà visibles au-dessus) est un module
+                        // payant distinct ("details-notes") de l'accès à
+                        // l'écran Notes lui-même ("notes-moyennes", gratuit).
+                        // Verrouillage par item (voir `_buildNoteItem`) : la
+                        // note réelle (date, intitulé, valeur) ne doit jamais
+                        // rester lisible derrière le cadenas — on remplace
+                        // tout le contenu de l'item par un placeholder masqué
+                        // au lieu de simplement baisser son opacité.
                         LayoutBuilder(
                           builder: (context, constraints) {
                             // maxWidth peut être 0 quand AnimatedCrossFade
@@ -1761,12 +1788,12 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                                 for (final note in matiere.notes)
                                   SizedBox(
                                     width: itemWidth,
-                                    child: _buildNoteRow(note),
+                                    child: _buildNoteItem(note),
                                   ),
-                              ],
-                            );
-                          },
-                        ),
+                                ],
+                              );
+                            },
+                          ),
                       ],
                     ],
                   ),
@@ -1846,6 +1873,46 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Rend `_buildNoteRow(note)` si "details-notes" est accessible, sinon un
+  /// placeholder qui remplace ENTIÈREMENT le contenu (date, intitulé, note
+  /// chiffrée) — jamais une simple opacité réduite sur le vrai contenu, ce
+  /// qui laisserait la note lisible. Tap → même dialogue que `ModuleGuard`.
+  Widget _buildNoteItem(NoteEvaluation note) {
+    if (ModuleAccessService().isModuleAccessible('details-notes')) {
+      return _buildNoteRow(note);
+    }
+
+    return GestureDetector(
+      onTap: () => ModuleGuard.showLockedDialog(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.screenDividerThemed(context).withOpacity(0.3),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.lock_rounded,
+              size: 14,
+              color: AppColors.screenTextSecondaryThemed(context),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Verrouillé',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.screenTextSecondaryThemed(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

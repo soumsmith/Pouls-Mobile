@@ -53,6 +53,11 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
   final bool showPlayIcon;
   final String moduleIdentifiant;
 
+  /// Identifiants de modules déverrouillés pour l'enfant actuellement affiché
+  /// par l'établissement (en plus de l'abonnement du parent) — voir
+  /// `ModuleGuard.extraUnlockedIdentifiants`.
+  final Set<String> extraUnlockedIdentifiants;
+
   const ImageMenuCardExternalTitle({
     super.key,
     required this.index,
@@ -101,6 +106,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
     this.doubleBorderGap = 3.0,
     this.showPlayIcon = false, // Par défaut, ne pas afficher l'icône de play
     this.moduleIdentifiant = '',
+    this.extraUnlockedIdentifiants = const {},
   });
 
   @override
@@ -426,6 +432,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
       child: moduleIdentifiant.isNotEmpty
           ? ModuleGuard(
               moduleIdentifiant: moduleIdentifiant,
+              extraUnlockedIdentifiants: extraUnlockedIdentifiants,
               child: card,
             )
           : card,

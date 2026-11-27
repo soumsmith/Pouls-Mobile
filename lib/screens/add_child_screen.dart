@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/child.dart';
 import '../models/code_dren_ecole.dart';
+import '../models/eleve_module_etablissement.dart';
 import '../models/user.dart';
 import '../services/consultation_api_service.dart';
 import '../services/ecole_eleve_service.dart';
@@ -412,6 +413,16 @@ class _AddChildScreenState extends State<AddChildScreen>
     if (eleve == null) return '';
     final branche = _eleveField(eleve, 'branche');
     return branche.isNotEmpty ? branche : _eleveField(eleve, 'niveau');
+  }
+
+  /// Modules/fonctionnalités souscrits par l'établissement pour cet élève
+  /// précis (`data.modules` de `GET /vie-ecoles/eleve/detail`) — à afficher
+  /// avant la confirmation d'ajout, pour que le parent sache ce qui est déjà
+  /// déverrouillé par l'établissement avant même de souscrire lui-même.
+  List<EleveModuleEtablissement> get _eleveModules {
+    final eleve = _foundEleve;
+    if (eleve == null) return [];
+    return EleveModuleEtablissement.listFromJson(eleve['modules']);
   }
 
   Future<void> _performAddChild(
@@ -1345,6 +1356,8 @@ class _AddChildScreenState extends State<AddChildScreen>
         const SizedBox(height: 10),
         _infoRow(Icons.badge_outlined, 'Matricule', matricule),
         const SizedBox(height: 16),
+        _buildModulesSection(),
+        const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
           height: 54,
@@ -1430,6 +1443,117 @@ class _AddChildScreenState extends State<AddChildScreen>
           ),
         ],
       ),
+    );
+  }
+
+  /// Liste des modules/fonctionnalités souscrits par l'établissement pour cet
+  /// élève (`eleve['modules']`), affichée avant la confirmation d'ajout pour
+  /// que le parent sache ce qui est déjà déverrouillé sans avoir à souscrire
+  /// lui-même. Masquée si l'établissement n'a renseigné aucun module.
+  Widget _buildModulesSection() {
+    final modules = _eleveModules;
+    if (modules.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.screenCardThemed(context),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.screenDividerThemed(context)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.verified_outlined,
+                size: 16,
+                color: AppColors.screenTextSecondaryThemed(context),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Services proposés par l\'établissement pour cet élève',
+                  style: TextStyle(
+                    fontSize: _textSizeService.getScaledFontSize(12),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.screenTextSecondaryThemed(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final module in modules) ...[
+            _buildModuleRow(module),
+            if (module != modules.last) const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModuleRow(EleveModuleEtablissement module) {
+    final deverrouille = module.estDeverrouille;
+    final statusColor = deverrouille ? AppColors.success : AppColors.screenTextSecondaryThemed(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          deverrouille ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
+          size: 16,
+          color: statusColor,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      module.nom,
+                      style: TextStyle(
+                        fontSize: _textSizeService.getScaledFontSize(13),
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.screenTextPrimaryThemed(context),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      deverrouille ? 'Déverrouillé' : 'Verrouillé',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: statusColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (module.description != null && module.description!.trim().isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  module.description!,
+                  style: TextStyle(
+                    fontSize: _textSizeService.getScaledFontSize(11),
+                    color: AppColors.screenTextSecondaryThemed(context),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 

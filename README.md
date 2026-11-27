@@ -88,4 +88,14 @@ https://api2.vie-ecoles.com/api/vie-ecoles/app-versions
     "changelog": "Corrections et améliorations"
 }
 
+=====
+
+## TODO — Modules à aligner avec l'API (`/espace-parent/subscriptions/{id}`)
+
+Modules renvoyés par l'API mais sans tuile/écran correspondant dans l'app (voir `_getModuleIdentifiant` dans `lib/screens/child_list_screen.dart`) :
+
+- [ ] **`Absence-classe`** (payant) — actuellement, "Absences" n'est qu'un filtre à l'intérieur de l'onglet "Présence" (déjà protégé par `presence-classe`), pas une fonctionnalité séparée. À décider : laisser tel quel, ou séparer en une tuile/écran dédié protégé par `Absence-classe`.
+- [x] **`details-notes`** (payant) — résolu : la sous-section "Détail des notes" (liste des évaluations par matière) dans `NotesScreenJson` est maintenant protégée par `ModuleGuard(moduleIdentifiant: 'details-notes')`, distincte de l'accès à l'écran Notes lui-même (`notes-moyennes`, gratuit).
+- [ ] **`programme-cours`** (payant) — aucun écran "Programme des cours" distinct de `progression-cours` (tuile "Progression"), `Devoir-faire-maison-cours-exercices` (devoirs) ou `emplois-temps` (horaires). À construire si le besoin se confirme.
+
 

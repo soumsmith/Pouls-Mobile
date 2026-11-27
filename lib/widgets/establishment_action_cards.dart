@@ -41,6 +41,11 @@ class EstablishmentActionSection extends StatelessWidget {
   final double? cardHeight;
   final double? cardWidth;
 
+  /// Identifiants de modules déverrouillés pour l'enfant actuellement affiché
+  /// par l'établissement (en plus de l'abonnement du parent) — voir
+  /// `ModuleGuard.extraUnlockedIdentifiants`.
+  final Set<String> extraUnlockedIdentifiants;
+
   const EstablishmentActionSection({
     super.key,
     this.sectionTitle,
@@ -49,6 +54,7 @@ class EstablishmentActionSection extends StatelessWidget {
     this.useExternalTitle = false,
     this.cardHeight,
     this.cardWidth,
+    this.extraUnlockedIdentifiants = const {},
   });
 
   @override
@@ -96,6 +102,7 @@ class EstablishmentActionSection extends StatelessWidget {
             allowLineBreak: true,
             centerTitle: true,
             moduleIdentifiant: action.moduleIdentifiant,
+            extraUnlockedIdentifiants: extraUnlockedIdentifiants,
             onTap: action.onTap,
           ),
           SizedBox(width: AppDimensions.getPaymentBannerCardSpacing(context)),
@@ -125,10 +132,11 @@ class EstablishmentActionSection extends StatelessWidget {
           allowLineBreak: true,
           centerTitle: true,
           moduleIdentifiant: action.moduleIdentifiant,
+          extraUnlockedIdentifiants: extraUnlockedIdentifiants,
           onTap: action.onTap,
         ),
       );
-      
+
       return card2;
     }
   }

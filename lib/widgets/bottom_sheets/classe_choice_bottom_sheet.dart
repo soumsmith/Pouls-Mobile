@@ -93,7 +93,7 @@ class ClasseChoiceBottomSheet {
           : '$nomEleve est inscrit(e) dans deux classes cette année',
       icon: showEcoleName ? Icons.swap_horiz_rounded : Icons.class_rounded,
       iconColor: showEcoleName ? const Color(0xFF2E7D32) : const Color(0xFF1976D2),
-      isDismissible: false,
+      isDismissible: true,
       useDraggable: false,
       initialChildSize: showEcoleName ? 0.45 : 0.35,
       content: Column(

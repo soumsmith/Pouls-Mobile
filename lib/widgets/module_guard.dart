@@ -18,11 +18,20 @@ class ModuleGuard extends StatefulWidget {
   /// Taille de l'icône cadenas
   final double lockIconSize;
 
+  /// Identifiants de modules déverrouillés pour l'enfant actuellement affiché
+  /// par l'établissement (`data.modules` de `GET /vie-ecoles/eleve/detail`,
+  /// voir `EleveModuleEtablissement.estDeverrouille`) — indépendant de
+  /// l'abonnement du parent (`ModuleAccessService`). Le module est accessible
+  /// si le parent y est abonné **ou** si l'établissement l'a autorisé pour
+  /// cet enfant précis. Vide par défaut (aucun déverrouillage établissement).
+  final Set<String> extraUnlockedIdentifiants;
+
   const ModuleGuard({
     super.key,
     required this.moduleIdentifiant,
     required this.child,
     this.lockIconSize = 20.0,
+    this.extraUnlockedIdentifiants = const {},
   });
 
   static void showLockedDialog(BuildContext context) {
@@ -154,8 +163,9 @@ class _ModuleGuardState extends State<ModuleGuard> {
 
   void _checkAccess() {
     final accessible = ModuleAccessService().isModuleAccessible(
-      widget.moduleIdentifiant,
-    );
+          widget.moduleIdentifiant,
+        ) ||
+        widget.extraUnlockedIdentifiants.contains(widget.moduleIdentifiant);
     if (accessible != _isAccessible) {
       setState(() {
         _isAccessible = accessible;
@@ -166,7 +176,8 @@ class _ModuleGuardState extends State<ModuleGuard> {
   @override
   void didUpdateWidget(covariant ModuleGuard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.moduleIdentifiant != widget.moduleIdentifiant) {
+    if (oldWidget.moduleIdentifiant != widget.moduleIdentifiant ||
+        oldWidget.extraUnlockedIdentifiants != widget.extraUnlockedIdentifiants) {
       _checkAccess();
     }
   }

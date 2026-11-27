@@ -2655,7 +2655,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             'assets/images/icons/consulter_une_demande_etablissement.png',
         color: _kActions['consult_requests']!.color,
         actionText: 'Consulter',
-        // moduleIdentifiant: 'demande-intégration',
+        moduleIdentifiant: 'suivi-inscription',
         onTap: () => AuthGuard.ensureLoggedIn(
           context,
           reason: 'Connectez-vous pour consulter votre demande',

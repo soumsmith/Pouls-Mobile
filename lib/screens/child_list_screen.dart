@@ -101,6 +101,7 @@ import '../services/consultation_api_service.dart';
 import '../models/annee_consultation.dart';
 import '../models/classe_consultation.dart';
 import '../models/ecole_avec_classes.dart';
+import '../models/eleve_module_etablissement.dart';
 import '../models/bulletin_consultation.dart';
 import '../models/travail_consultation.dart';
 import '../models/devoir_surveille_consultation.dart';
@@ -482,6 +483,17 @@ class _ChildListScreenState extends State<ChildListScreen>
   // Détails complets de l'élève
   Map<String, dynamic>? _eleveDetail;
 
+  /// Identifiants de modules déverrouillés pour CET enfant par
+  /// l'établissement (`_eleveDetail['modules']`, voir
+  /// `EleveModuleEtablissement.estDeverrouille`) — une fonctionnalité est
+  /// accessible si le parent y est abonné (`ModuleAccessService`) **ou** si
+  /// l'établissement l'a autorisée pour cet enfant précis. Vide tant que
+  /// `_eleveDetail` n'est pas encore chargé.
+  Set<String> get _etablissementUnlockedModuleIdentifiants {
+    final modules = EleveModuleEtablissement.listFromJson(_eleveDetail?['modules']);
+    return modules.where((m) => m.estDeverrouille).map((m) => m.identifiant).toSet();
+  }
+
   // Données des bulletins (API de consultation, voir API-CONSULTATION-MOBILE.pdf)
   // Chaque bulletin est adapté en Map via _bulletinToMap pour rester
   // compatible avec le rendu existant (_buildBulletinCard, PDF, etc.)
@@ -506,6 +518,10 @@ class _ChildListScreenState extends State<ChildListScreen>
   // de choisir si l'élève a effectivement deux classes.
   final Map<String, String> _selectedClasseRefByAnnee = {};
   final Map<String, Future<String?>> _classeResolutionInFlightByAnnee = {};
+
+  /// Un seul sélecteur école/classe affiché à la fois — voir
+  /// `_promptEcoleClasseChoice`.
+  Future<String?>? _ecoleClassePickerInFlight;
 
   // Bouton "changer d'établissement/classe" (FAB) : résultat de
   // `ConsultationApiService.getEcolesEtClassesPourMatricule`, calculé une
@@ -4328,7 +4344,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       case 'notes':
         return 'notes-moyennes';
       case 'bulletins':
-        return 'notes-moyennes';
+        return 'bulletins';
       case 'timetable':
         return 'emplois-temps';
       case 'attendance':
@@ -4354,7 +4370,9 @@ class _ChildListScreenState extends State<ChildListScreen>
       case 'services_extras':
         return 'services-extrascolaire';
       case 'access_control':
-        return 'presence-classe';
+        return 'Controle-acces';
+      case 'notifications':
+        return 'notification-fin-cours';
       default:
         return '';
     }
@@ -4406,6 +4424,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       centerTitle: centerTitle,
       allowLineBreak: allowLineBreak,
       moduleIdentifiant: moduleIdentifiant,
+      extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
     );
 
     return card;
@@ -4757,6 +4776,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         // ════════════════════════════════════════════════════════════════
         SectionRow(title: 'Vie scolaire'),
         EstablishmentActionSection(
+          extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
           actions: [
             EstablishmentAction(
               key: 'access_control',
@@ -5059,6 +5079,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                         moduleIdentifiant: _getModuleIdentifiant(
                           item['key'] as String,
                         ),
+                        extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
                         onTap: () => handleGroup1Tap(item),
                       );
 
@@ -5068,6 +5089,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 ),
                 const SizedBox(height: 16),
                 EstablishmentActionSection(
+                  extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
                   actions: [
                     EstablishmentAction(
                       key: 'timetable',
@@ -5131,6 +5153,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         SectionRow(title: 'Communications'),
         const SizedBox(height: 16),
         EstablishmentActionSection(
+          extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
           actions: [
             EstablishmentAction(
               key: 'communication',
@@ -5213,6 +5236,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         // ════════════════════════════════════════════════════════════════
         SectionRow(title: 'Services'),
         EstablishmentActionSection(
+          extraUnlockedIdentifiants: _etablissementUnlockedModuleIdentifiants,
           actions: [
             if (_kShowSuppliesServiceActions) ...[
               EstablishmentAction(
@@ -9545,9 +9569,23 @@ class _ChildListScreenState extends State<ChildListScreen>
   /// (`_displayedEstablishmentOverride`/`_displayedClasseOverride`), puisque
   /// établissement et classe sont connus en même temps — avant de retourner
   /// le `schoolId` choisi.
-  Future<String?> _promptEcoleClasseChoice(List<EcoleAvecClasses> options) async {
-    if (!mounted || options.isEmpty) return null;
+  ///
+  /// Sérialisé via `_ecoleClassePickerInFlight` : bulletins/devoirs/
+  /// progression/notes peuvent chacun déclencher une résolution de classe en
+  /// parallèle à l'ouverture de l'écran — sans ce verrou, deux bottom sheets
+  /// pourraient s'ouvrir en même temps (chacun poussant sa propre route sur
+  /// le même `Navigator`), ce qui fait planter Flutter ("Duplicate GlobalKey
+  /// ... _ModalScopeState"). Un seul sélecteur à la fois ; les appels
+  /// concurrents attendent et réutilisent son résultat.
+  Future<String?> _promptEcoleClasseChoice(List<EcoleAvecClasses> options) {
+    if (!mounted || options.isEmpty) return Future.value(null);
+    return _ecoleClassePickerInFlight ??=
+        _doPromptEcoleClasseChoice(options).whenComplete(() {
+      _ecoleClassePickerInFlight = null;
+    });
+  }
 
+  Future<String?> _doPromptEcoleClasseChoice(List<EcoleAvecClasses> options) async {
     final chosen = await ClasseChoiceBottomSheet.showEcoleClasses(
       context,
       options: options,

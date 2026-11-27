@@ -1,5 +1,5 @@
 # Uncomment this line to define a global platform for your project
-platform :ios, '14.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -32,25 +32,30 @@ target 'Runner' do
   use_modular_headers!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
-  
+
   pod 'GoogleMaps', '~> 8.4'
   pod 'Google-Maps-iOS-Utils', '~> 5.0'
-  
+
   target 'RunnerTests' do
     inherit! :search_paths
   end
 end
 
+# À décommenter UNIQUEMENT si ton projet Xcode contient une cible
+# "OneSignalNotificationServiceExtension"
+# target 'OneSignalNotificationServiceExtension' do
+#   use_frameworks!
+#   pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
+# end
+
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
-    
-    # Set minimum deployment target for all pods (aligné sur `platform :ios`
-    # en tête de fichier — certains plugins, ex: ffmpeg_kit_flutter_new_audio,
-    # exigent au moins iOS 14.0 et échoueraient à builder si on le forçait
-    # plus bas ici)
+
+    # Deployment target aligné sur `platform :ios` (15.0, exigé par Flutter).
+    # Les plugins comme ffmpeg_kit_flutter_new_audio (min. 14.0) restent compatibles.
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
     end
   end
 end

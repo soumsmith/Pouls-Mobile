@@ -34,6 +34,10 @@
 	<string>Cette application a besoin d'accéder à votre bibliothèque de photos pour enregistrer les images téléchargées.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Cette application utilise votre position pour améliorer l'expérience utilisateur.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Cette application utilise votre position pour améliorer l'expérience utilisateur.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Cette application a besoin d'accéder à l'appareil photo pour permettre la prise et l'envoi de photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -144,11 +144,11 @@ class _ReusableBottomSheetState extends State<ReusableBottomSheet> {
       Widget contentContainer = Container(
         height: MediaQuery.of(context).size.height * widget.initialChildSize,
         decoration: BoxDecoration(
-          color: widget.useGlassEffect ? bgColor.withOpacity(0.85) : bgColor,
+          color: widget.useGlassEffect ? bgColor.withValues(alpha: 0.85) : bgColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               spreadRadius: 0,
               offset: const Offset(0, -5),
@@ -162,7 +162,7 @@ class _ReusableBottomSheetState extends State<ReusableBottomSheet> {
             Divider(
               height: 1,
               thickness: 0.7,
-              color: isDark ? Colors.white12 : Colors.black.withOpacity(0.05),
+              color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.05),
             ),
             const SizedBox(height: 12),
             Expanded(
@@ -233,11 +233,11 @@ class _ReusableBottomSheetState extends State<ReusableBottomSheet> {
 
         Widget contentContainer = Container(
           decoration: BoxDecoration(
-            color: widget.useGlassEffect ? bgColor.withOpacity(0.85) : bgColor,
+            color: widget.useGlassEffect ? bgColor.withValues(alpha: 0.85) : bgColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 spreadRadius: 0,
                 offset: const Offset(0, -5),
@@ -251,7 +251,7 @@ class _ReusableBottomSheetState extends State<ReusableBottomSheet> {
               Divider(
                 height: 1,
                 thickness: 0.7,
-                color: isDark ? Colors.white12 : Colors.black.withOpacity(0.05),
+                color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.05),
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -364,7 +364,7 @@ class _ReusableBottomSheetState extends State<ReusableBottomSheet> {
               decoration: BoxDecoration(
                 color:
                     widget.iconBackgroundColor ??
-                    Theme.of(context).primaryColor.withOpacity(0.1),
+                    Theme.of(context).primaryColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(

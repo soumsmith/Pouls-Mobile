@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../custom_loader.dart';
-import 'bottom_sheet_header.dart';
 import '../../services/theme_service.dart';
 import '../../services/kits_service.dart';
 import '../../config/app_dimensions.dart';
@@ -16,12 +15,12 @@ class ChildKitsBottomSheet extends StatefulWidget {
   final Color primaryColor;
 
   const ChildKitsBottomSheet({
-    Key? key,
+    super.key,
     required this.schoolId,
     required this.niveau,
     required this.childName,
     this.primaryColor = const Color(0xFF673AB7),
-  }) : super(key: key);
+  });
 
   @override
   State<ChildKitsBottomSheet> createState() => _ChildKitsBottomSheetState();
@@ -159,7 +158,7 @@ class _ChildKitsBottomSheetState extends State<ChildKitsBottomSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: widget.primaryColor.withOpacity(0.1),
+                    color: widget.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -228,7 +227,7 @@ class _ChildKitsBottomSheetState extends State<ChildKitsBottomSheet> {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

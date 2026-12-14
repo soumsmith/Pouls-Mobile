@@ -8,7 +8,6 @@ import '../screens/new_settings_screen.dart';
 import '../screens/messages_screen.dart';
 import '../screens/my_tickets_screen.dart';
 import '../screens/referred_users_screen.dart';
-import '../screens/subscription_screen.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/bottom_sheets/bottom_sheet_header.dart';
 import 'components/bottom_spacer.dart';
@@ -183,14 +182,14 @@ class _BottomSheetMenuState extends State<BottomSheetMenu> {
             boxShadow: [
               BoxShadow(
                 color: isDark
-                    ? Colors.black.withOpacity(0.3)
+                    ? Colors.black.withValues(alpha: 0.3)
                     : const Color(0x18000000),
                 blurRadius: 32,
                 offset: const Offset(0, -8),
               ),
               BoxShadow(
                 color: isDark
-                    ? Colors.black.withOpacity(0.1)
+                    ? Colors.black.withValues(alpha: 0.1)
                     : const Color(0x08000000),
                 blurRadius: 8,
                 offset: const Offset(0, -2),
@@ -267,7 +266,7 @@ class _BottomSheetMenuState extends State<BottomSheetMenu> {
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               itemCount: HomeBackgroundStyle.values.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 14),
+              separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, index) {
                 final style = HomeBackgroundStyle.values[index];
                 final isSelected = _homeBackgroundService.style == style;
@@ -336,7 +335,7 @@ class _BottomSheetMenuState extends State<BottomSheetMenu> {
             color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF9F9F9),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: accentColor.withOpacity(isDark ? 0.3 : 0.2),
+              color: accentColor.withValues(alpha: isDark ? 0.3 : 0.2),
               width: 1,
             ),
           ),
@@ -596,7 +595,7 @@ class _MenuTileState extends State<_MenuTile> {
                       value: item.toggleValue,
                       onChanged: (_) => item.onTap(),
                       activeThumbColor: item.color,
-                      activeTrackColor: item.color.withOpacity(0.25),
+                      activeTrackColor: item.color.withValues(alpha: 0.25),
                       inactiveThumbColor: isDark ? Colors.white54 : textSecondary,
                       inactiveTrackColor: divider,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -659,8 +658,8 @@ class _Badge extends StatelessWidget {
         border: Border.all(color: badgeBorderColor, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: (isOrange ? _kOrange : const Color(0xFFFF3B2C)).withOpacity(
-              0.35,
+            color: (isOrange ? _kOrange : const Color(0xFFFF3B2C)).withValues(
+              alpha: 0.35,
             ),
             blurRadius: 6,
             offset: const Offset(0, 2),
@@ -689,7 +688,7 @@ void showMenuBottomSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.40),
+    barrierColor: Colors.black.withValues(alpha: 0.40),
     builder: (_) => BottomSheetMenu(parentContext: context),
   );
 }

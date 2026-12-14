@@ -13,14 +13,14 @@ class AppLoader extends StatelessWidget {
   final VoidCallback? onDismiss;
 
   const AppLoader({
-    Key? key,
+    super.key,
     this.message = 'Chargement...',
     this.backgroundColor,
     this.iconColor,
     this.size = 64.0,
     this.isDismissible = false,
     this.onDismiss,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class AppLoader extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       iconColor ?? AppColors.primary,
-                      (iconColor ?? AppColors.primary).withOpacity(0.8),
+                      (iconColor ?? AppColors.primary).withValues(alpha: 0.8),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -80,7 +80,7 @@ class AppLoader extends StatelessWidget {
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -92,7 +92,7 @@ class AppLoader extends StatelessWidget {
                           width: 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -140,10 +140,10 @@ class DialogLoader extends StatelessWidget {
   final Color? color;
 
   const DialogLoader({
-    Key? key,
+    super.key,
     this.message = 'Chargement...',
     this.color,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -185,11 +185,11 @@ class InlineLoader extends StatelessWidget {
   final double? strokeWidth;
 
   const InlineLoader({
-    Key? key,
+    super.key,
     this.size = 20.0,
     this.color,
     this.strokeWidth = 2.0,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

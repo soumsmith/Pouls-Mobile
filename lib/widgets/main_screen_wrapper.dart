@@ -18,7 +18,6 @@ import '../config/app_colors.dart';
 import '../services/api_service.dart';
 import '../services/mock_api_service.dart';
 import '../services/remote_api_service.dart';
-import '../services/text_size_service.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'connectivity_banner.dart';
 import '../services/module_access_service.dart';

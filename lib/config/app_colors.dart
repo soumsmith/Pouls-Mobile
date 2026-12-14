@@ -199,8 +199,8 @@ class AppColors {
 
   static Color bottomNavBg(BuildContext context) {
     return isDarkMode(context)
-        ? const Color(0xFF0D0D0D).withOpacity(0.96)
-        : Colors.white.withOpacity(0.92);
+        ? const Color(0xFF0D0D0D).withValues(alpha: 0.96)
+        : Colors.white.withValues(alpha: 0.92);
   }
 
   static Color bottomNavBorder(BuildContext context) {
@@ -291,7 +291,7 @@ class AppColors {
     return [
       BoxShadow(color: shadowColor, blurRadius: 12, offset: const Offset(0, 4)),
       BoxShadow(
-        color: shadowColor.withOpacity(0.6),
+        color: shadowColor.withValues(alpha: 0.6),
         blurRadius: 4,
         offset: const Offset(0, 1),
       ),
@@ -588,21 +588,21 @@ class AppColors {
 
   // Opacity helpers
   static Color primaryWithOpacity(double opacity) =>
-      primary.withOpacity(opacity);
+      primary.withValues(alpha: opacity);
 
   static Color blackWithOpacity(double opacity) =>
-      Colors.black.withOpacity(opacity);
+      Colors.black.withValues(alpha: opacity);
 
   static Color whiteWithOpacity(double opacity) =>
-      Colors.white.withOpacity(opacity);
+      Colors.white.withValues(alpha: opacity);
 
   // ================= COLORS FOR PRODUCT DETAIL SCREEN =================
 
   // Product Detail Badge Background
   static Color productDetailBadgeBg(BuildContext context) {
     return isDarkMode(context)
-        ? const Color(0xFF2A2A35).withOpacity(0.92)
-        : Colors.white.withOpacity(0.92);
+        ? const Color(0xFF2A2A35).withValues(alpha: 0.92)
+        : Colors.white.withValues(alpha: 0.92);
   }
 
   // Product Detail Stepper Colors
@@ -646,8 +646,8 @@ enum TextType { primary, secondary, tertiary }
 
 extension ColorExtensions on Color {
   /// Surface douce (fond léger)
-  Color toSurface() => withOpacity(0.1);
+  Color toSurface() => withValues(alpha: 0.1);
 
   /// Bordure colorée
-  Color toBorder() => withOpacity(0.2);
+  Color toBorder() => withValues(alpha: 0.2);
 }

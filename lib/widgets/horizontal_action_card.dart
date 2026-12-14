@@ -79,7 +79,7 @@ class HorizontalActionCard extends StatelessWidget {
     
     final Color borderColor = isActive
         ? backgroundColor
-        : (inactiveBorderColor ?? AppColors.getTextColor(isDark).withOpacity(0.3));
+        : (inactiveBorderColor ?? AppColors.getTextColor(isDark).withValues(alpha: 0.3));
 
     return GestureDetector(
       onTap: action.onTap,
@@ -97,7 +97,7 @@ class HorizontalActionCard extends StatelessWidget {
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: (action.activeColor ?? activeColor ?? AppColors.primary).withOpacity(0.2),
+                    color: (action.activeColor ?? activeColor ?? AppColors.primary).withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

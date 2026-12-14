@@ -250,11 +250,11 @@ class _PaymentCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
           color: isExpanded
-              ? Colors.green.withOpacity(isDark ? 0.15 : 0.05)
+              ? Colors.green.withValues(alpha: isDark ? 0.15 : 0.05)
               : cardBgColor,
           borderRadius: BorderRadius.circular(20),
           border: isExpanded
-              ? Border.all(color: Colors.green.withOpacity(0.8), width: 1.2)
+              ? Border.all(color: Colors.green.withValues(alpha: 0.8), width: 1.2)
               : Border.all(color: Colors.transparent, width: 1.2),
           boxShadow: AppDimensions.getSettingsCardShadow(context),
         ),
@@ -301,7 +301,7 @@ class _PaymentCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.screenOrange.withOpacity(0.08),
+                        color: AppColors.screenOrange.withValues(alpha: 0.08),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -342,7 +342,7 @@ class _PaymentCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.screenOrange.withOpacity(0.1),
+                      color: AppColors.screenOrange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(

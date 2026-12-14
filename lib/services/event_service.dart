@@ -50,8 +50,9 @@ class EventService {
         developer.log('📅 CHARGEMENT DES ÉVÉNEMENTS');
         developer.log('📄 Page: $page');
         developer.log('📊 Éléments par page: $perPage');
-        if (nomEtablissement != null)
+        if (nomEtablissement != null) {
           developer.log('🏫 Établissement: $nomEtablissement');
+        }
         if (schoolCode != null) developer.log('🎓 Code école: $schoolCode');
         developer.log('🔗 URL: $url');
       }

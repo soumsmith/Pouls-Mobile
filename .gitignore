@@ -45,3 +45,6 @@ app.*.map.json
 /android/app/release
 *.json
 lib/Parent Responsable Push Notifications/*firebase-adminsdk*.json
+
+# Secrets locaux (identifiants du compte de service pédagogie) — voir lib/config/secrets.example.dart
+lib/config/secrets.dart

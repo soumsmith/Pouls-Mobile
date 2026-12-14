@@ -9,7 +9,7 @@ import '../config/app_dimensions.dart';
 class ForceUpdateScreen extends StatefulWidget {
   final VersionCheckResult result;
 
-  const ForceUpdateScreen({Key? key, required this.result}) : super(key: key);
+  const ForceUpdateScreen({super.key, required this.result});
 
   @override
   State<ForceUpdateScreen> createState() => _ForceUpdateScreenState();
@@ -136,7 +136,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen>
                                   198,
                                   198,
                                   198,
-                                ).withOpacity(isDark ? 0.4 : 0.3),
+                                ).withValues(alpha: isDark ? 0.4 : 0.3),
                                 blurRadius: 40,
                                 spreadRadius: 5,
                               ),
@@ -209,7 +209,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen>
                               BoxShadow(
                                 color: isDark
                                     ? Colors.black26
-                                    : Colors.black.withOpacity(0.05),
+                                    : Colors.black.withValues(alpha: 0.05),
                                 blurRadius: 20,
                                 offset: const Offset(0, 10),
                               ),
@@ -253,8 +253,8 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen>
                                     'Nouvelle',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.shopBlue.withOpacity(
-                                        0.8,
+                                      color: AppColors.shopBlue.withValues(
+                                        alpha: 0.8,
                                       ),
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -291,18 +291,18 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen>
                                 padding: EdgeInsets.all(AppDimensions.spacingM),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? const Color(0xFF2A2A3A).withOpacity(0.5)
+                                      ? const Color(0xFF2A2A3A).withValues(alpha: 0.5)
                                       : Theme.of(context)
                                             .colorScheme
-                                            .surfaceVariant
-                                            .withOpacity(0.5),
+                                            .surfaceContainerHighest
+                                            .withValues(alpha: 0.5),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isDark
                                         ? Colors.white10
                                         : Theme.of(
                                             context,
-                                          ).dividerColor.withOpacity(0.1),
+                                          ).dividerColor.withValues(alpha: 0.1),
                                   ),
                                 ),
                                 child: Column(
@@ -339,7 +339,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen>
                                             : Theme.of(context)
                                                   .colorScheme
                                                   .onSurface
-                                                  .withOpacity(0.8),
+                                                  .withValues(alpha: 0.8),
                                       ),
                                     ),
                                   ],

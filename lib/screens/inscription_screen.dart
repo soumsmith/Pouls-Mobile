@@ -46,11 +46,11 @@ class InscriptionWizardScreen extends StatefulWidget {
   final Map<String, dynamic>? eleveDetail; // ← AJOUTER
 
   const InscriptionWizardScreen({
-    Key? key,
+    super.key,
     required this.child,
     this.uid,
     this.eleveDetail, // ← AJOUTER
-  }) : super(key: key);
+  });
 
   @override
   _InscriptionWizardScreenState createState() =>
@@ -573,7 +573,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -760,8 +760,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
       }
       _showError('Erreur chargement scolarité : $e');
     } finally {
-      if (mounted && !_hasCriticalError)
+      if (mounted && !_hasCriticalError) {
         setState(() => _loadingScolarite = false);
+      }
     }
   }
 
@@ -773,13 +774,14 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
       );
       if (mounted) setState(() => _reservation = reservation);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _reservation = ReservationStatus(
             sommeReservation: 0,
             status: false,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _loadingReservation = false);
     }
@@ -871,7 +873,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
   void _selectMostRecentEcheanceByDefault() {
     if (_echeancesService.isEmpty) return;
     setState(() {
-      for (var e in _echeancesService) e.selectionnee = false;
+      for (var e in _echeancesService) {
+        e.selectionnee = false;
+      }
       for (final rubrique in ['CANTINE', 'TRANS']) {
         final list = _echeancesService
             .where((e) => e.codeRubrique == rubrique)
@@ -879,8 +883,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
         if (list.isEmpty) continue;
         EcheanceService mostRecent = list.first;
         for (var e in list) {
-          if (_isDateMoreRecent(e.dateLimite, mostRecent.dateLimite))
+          if (_isDateMoreRecent(e.dateLimite, mostRecent.dateLimite)) {
             mostRecent = e;
+          }
         }
         mostRecent.selectionnee = true;
       }
@@ -1108,8 +1113,8 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                         boxShadow: isCurrent
                             ? [
                                 BoxShadow(
-                                  color: AppColors.integrationBlue.withOpacity(
-                                    0.25,
+                                  color: AppColors.integrationBlue.withValues(
+                                    alpha: 0.25,
                                   ),
                                   blurRadius: 6,
                                   spreadRadius: 1,
@@ -1118,7 +1123,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                             : isCompleted
                             ? [
                                 BoxShadow(
-                                  color: Colors.green.withOpacity(0.25),
+                                  color: Colors.green.withValues(alpha: 0.25),
                                   blurRadius: 4,
                                   spreadRadius: 1,
                                 ),
@@ -1293,7 +1298,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
             icon,
             size: 34,
             color: (isDark ? AppColors.shopBlueLight : AppColors.shopBlue)
-                .withOpacity(0.5),
+                .withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: 14),
@@ -1400,7 +1405,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.08),
+                color: accentColor.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border(left: BorderSide(color: accentColor, width: 3)),
               ),
@@ -1499,7 +1504,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: accentColor.withOpacity(0.08),
+        color: accentColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
         border: Border(left: BorderSide(color: accentColor, width: 3)),
       ),
@@ -1533,8 +1538,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
   // ─── ÉTAPE 1 – Scolarité ───────────────────────────────────────────────────
 
   Widget _buildStep1() {
-    if (_loadingScolarite)
+    if (_loadingScolarite) {
       return _buildLoadingState('Chargement de la scolarité...');
+    }
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SingleChildScrollView(
@@ -1586,8 +1592,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
   // ─── ÉTAPE 2 – Réservation ─────────────────────────────────────────────────
 
   Widget _buildStep2() {
-    if (_loadingReservation)
+    if (_loadingReservation) {
       return _buildLoadingState('Vérification de la réservation...');
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       child: Column(
@@ -1619,7 +1626,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                                     (isDark
                                             ? AppColors.shopBlueLight
                                             : AppColors.shopBlue)
-                                        .withOpacity(0.3),
+                                        .withValues(alpha: 0.3),
                               ),
                             )
                           : null,
@@ -1766,8 +1773,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
   // ─── ÉTAPE 3 – Services ────────────────────────────────────────────────────
 
   Widget _buildStep3() {
-    if (_loadingServices)
+    if (_loadingServices) {
       return _buildLoadingState('Chargement des services...');
+    }
     return SingleChildScrollView(
       controller: _getControllerForStep(_kStepServices),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -1807,8 +1815,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                         () => entry.value.selectionnee =
                             !entry.value.selectionnee,
                       );
-                      if (entry.value.selectionnee)
+                      if (entry.value.selectionnee) {
                         _loadEcheancesForSelectedServices();
+                      }
                     },
                     index: entry.key + 1,
                   ),
@@ -1951,8 +1960,9 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
       );
     }
 
-    if (_loadingEcheancesService)
+    if (_loadingEcheancesService) {
       return _buildLoadingState("Chargement de l'échéancier...");
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
@@ -2161,7 +2171,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
               decoration: BoxDecoration(
                 color: AppColors.shopBlueSurface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.shopBlue.withOpacity(0.2)),
+                border: Border.all(color: AppColors.shopBlue.withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
@@ -2417,7 +2427,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: Colors.green.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -2535,7 +2545,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.green.withOpacity(0.12),
+                                        color: Colors.green.withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(20),
                                       ),
                                       child: const Text(
@@ -2972,13 +2982,13 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1E293B).withOpacity(0.3)
-                          : AppColors.shopBlueSurface.withOpacity(0.3),
+                          ? const Color(0xFF1E293B).withValues(alpha: 0.3)
+                          : AppColors.shopBlueSurface.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isDark
-                            ? AppColors.shopBlueLight.withOpacity(0.2)
-                            : AppColors.shopBlue.withOpacity(0.2),
+                            ? AppColors.shopBlueLight.withValues(alpha: 0.2)
+                            : AppColors.shopBlue.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),
@@ -3059,7 +3069,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                     width: 120,
                     height: 120,
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
+                      color: Colors.red.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -3102,11 +3112,11 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.red.withOpacity(0.1)
-                          : Colors.red.withOpacity(0.05),
+                          ? Colors.red.withValues(alpha: 0.1)
+                          : Colors.red.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.red.withOpacity(0.2),
+                        color: Colors.red.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),
@@ -3198,7 +3208,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                                 print('   - _ecoleCode: $_ecoleCode');
                                 print('   - École finale utilisée: $ecoleCode');
 
-                                if (ecoleCode == null || ecoleCode.isEmpty) {
+                                if (ecoleCode.isEmpty) {
                                   throw Exception(
                                     'Code école non disponible. Veuillez réessayer plus tard.',
                                   );
@@ -3207,7 +3217,7 @@ class _InscriptionWizardScreenState extends State<InscriptionWizardScreen>
                                 final eleveDetail =
                                     await EcoleEleveService.getEleveDetail(
                                       widget.child.matricule!,
-                                      ecoleCode!,
+                                      ecoleCode,
                                     );
 
                                 if (mounted) {

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../config/app_colors.dart';
-import '../config/app_typography.dart';
 import '../utils/image_helper.dart';
 import '../services/event_service.dart';
 import '../services/pays_service.dart';
@@ -11,9 +9,6 @@ import '../widgets/filter_row_widget.dart';
 import '../models/event.dart';
 import 'event_detail_screen.dart';
 import '../widgets/custom_sliver_app_bar.dart';
-import '../widgets/searchable_dropdown.dart';
-import '../widgets/components/custom_date_input.dart';
-import '../widgets/components/custom_text_input.dart';
 import '../widgets/components/custom_error_state.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/scroll_to_top_fab.dart';
@@ -377,7 +372,7 @@ class _AllEventsScreenState extends State<AllEventsScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.screenSurfaceThemed(context).withOpacity(0.0),
+                      AppColors.screenSurfaceThemed(context).withValues(alpha: 0.0),
                       AppColors.screenSurfaceThemed(context),
                     ],
                   ),
@@ -805,7 +800,7 @@ class _EventCard extends StatelessWidget {
                         fit: BoxFit.cover,
                       )
                     : Container(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         child: Center(
                           child: Icon(
                             event['icon'] as IconData? ?? Icons.event_rounded,
@@ -884,7 +879,7 @@ class _EventCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: color.withOpacity(0.1),
+                              color: color.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
@@ -918,8 +913,8 @@ class _EventCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: typeBilleterie.toLowerCase() == 'gratuit'
-                                    ? Colors.green.withOpacity(0.1)
-                                    : Colors.orange.withOpacity(0.1),
+                                    ? Colors.green.withValues(alpha: 0.1)
+                                    : Colors.orange.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -945,8 +940,8 @@ class _EventCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: status.toLowerCase() == 'terminé'
-                              ? Colors.grey.withOpacity(0.1)
-                              : const Color(0xFF22C55E).withOpacity(0.1),
+                              ? Colors.grey.withValues(alpha: 0.1)
+                              : const Color(0xFF22C55E).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(

@@ -15,7 +15,7 @@ class CustomDateInput extends StatelessWidget {
   final bool required;
 
   const CustomDateInput({
-    Key? key,
+    super.key,
     required this.label,
     required this.hint,
     required this.icon,
@@ -25,7 +25,7 @@ class CustomDateInput extends StatelessWidget {
     this.hasError = false,
     this.inputFormatters,
     this.required = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +75,7 @@ class DateInputFormatter extends TextInputFormatter {
     if (text.length > 10) text = text.substring(0, 10);
 
     if (text.length >= 2 && !text.contains('/')) {
-      text = text.substring(0, 2) + '/' + text.substring(2);
+      text = '${text.substring(0, 2)}/${text.substring(2)}';
     }
     if (text.length >= 5 && text.indexOf('/', text.indexOf('/') + 1) == -1) {
       int firstSlash = text.indexOf('/');
@@ -83,7 +83,7 @@ class DateInputFormatter extends TextInputFormatter {
         String day = text.substring(0, firstSlash);
         String monthYear = text.substring(firstSlash + 1);
         if (monthYear.length >= 2) {
-          text = day + '/' + monthYear.substring(0, 2) + '/' + monthYear.substring(2);
+          text = '$day/${monthYear.substring(0, 2)}/${monthYear.substring(2)}';
         }
       }
     }

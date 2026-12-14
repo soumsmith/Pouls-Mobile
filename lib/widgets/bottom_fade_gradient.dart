@@ -24,8 +24,8 @@ class BottomFadeGradient extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeEndColor = AppColors.screenBg(context);
     final finalEndColor = endColor ?? themeEndColor;
-    final effectiveStartColor = startColor.value == 0x00F8F8F8
-        ? finalEndColor.withOpacity(0)
+    final effectiveStartColor = startColor.toARGB32() == 0x00F8F8F8
+        ? finalEndColor.withValues(alpha: 0)
         : startColor;
 
     return Positioned(

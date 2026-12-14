@@ -57,7 +57,7 @@ class SchoolLifeItemCard extends StatelessWidget {
                 width: mediaWidth,
                 height: mediaHeight,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(mediaBorderRadius),
                 ),
                 child: _buildImageOrIcon(),
@@ -115,7 +115,7 @@ class SchoolLifeItemCard extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                         side:
-                            BorderSide(color: color.withOpacity(0.3), width: 1),
+                            BorderSide(color: color.withValues(alpha: 0.3), width: 1),
                       ),
                       minimumSize: const Size(90, 32),
                     ),

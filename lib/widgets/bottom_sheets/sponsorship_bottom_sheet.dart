@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../custom_text_field.dart';
-import '../custom_form_button.dart';
 import '../components/custom_button.dart';
 import '../custom_loader.dart';
 import '../components/custom_error_state.dart';
@@ -78,7 +76,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
         loaderColor: AppColors.screenOrange,
         size: 56.0,
         showBackground: true,
-        backgroundColor: Colors.white.withOpacity(0.9),
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
       ),
     );
 
@@ -198,7 +196,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.screenOrange.withOpacity(0.15),
+                color: AppColors.screenOrange.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -519,7 +517,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: AppColors.screenOrange.withOpacity(0.12),
+              color: AppColors.screenOrange.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -580,7 +578,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF3B82F6).withOpacity(0.3),
+                color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -599,7 +597,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
                     style: TextStyle(
                       fontSize: _textSizeService.getScaledFontSize(9),
                       fontWeight: FontWeight.w800,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -619,7 +617,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
                 'Gagnez 10% de commission sur chaque abonnement ou service acheté par vos filleuls pendant une durée de 2 ans.',
                 style: TextStyle(
                   fontSize: _textSizeService.getScaledFontSize(11),
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   height: 1.3,
                 ),
               ),
@@ -734,7 +732,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
         color: isDark ? const Color(0xFF2A2A2A) : Colors.white,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: color.withOpacity(0.3),
+          color: color.withValues(alpha: 0.3),
           width: 1.2,
         ),
       ),
@@ -745,7 +743,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(3),
             ),
             child: Text(
@@ -964,7 +962,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.12),
+              color: iconColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: iconColor, size: 18),
@@ -1016,7 +1014,7 @@ class _SponsorshipBottomSheetState extends State<SponsorshipBottomSheet> {
                     ),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withOpacity(0.08)
+                          ? Colors.white.withValues(alpha: 0.08)
                           : const Color(0xFFF2F4F7),
                       borderRadius: BorderRadius.circular(20),
                     ),

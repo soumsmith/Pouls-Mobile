@@ -339,7 +339,7 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
                         boxShadow: isActive
                             ? [
                                 BoxShadow(
-                                  color: AppColors.shopBlue.withOpacity(0.25),
+                                  color: AppColors.shopBlue.withValues(alpha: 0.25),
                                   blurRadius: 4,
                                   spreadRadius: 1,
                                 ),
@@ -347,7 +347,7 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
                             : isCompleted
                                 ? [
                                     BoxShadow(
-                                      color: Colors.green.withOpacity(0.25),
+                                      color: Colors.green.withValues(alpha: 0.25),
                                       blurRadius: 4,
                                       spreadRadius: 1,
                                     ),
@@ -489,7 +489,7 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
                   boxShadow: canNext
                       ? [
                           BoxShadow(
-                            color: AppColors.shopBlue.withOpacity(0.25),
+                            color: AppColors.shopBlue.withValues(alpha: 0.25),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -542,7 +542,7 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
                   boxShadow: canNext && !_isSubmitting
                       ? [
                           BoxShadow(
-                            color: AppColors.shopBlue.withOpacity(0.25),
+                            color: AppColors.shopBlue.withValues(alpha: 0.25),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -856,9 +856,9 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.shopBlueSurface.withOpacity(0.1),
+              color: AppColors.shopBlueSurface.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.shopBlue.withOpacity(0.2)),
+              border: Border.all(color: AppColors.shopBlue.withValues(alpha: 0.2)),
             ),
             child: Column(
               children: [
@@ -1243,7 +1243,7 @@ class _OrderWizardBottomSheetState extends State<OrderWizardBottomSheet>
       decoration: BoxDecoration(
         color: const Color(0xFFFFF0F0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.2)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

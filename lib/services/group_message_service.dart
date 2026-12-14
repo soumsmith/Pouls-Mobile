@@ -50,7 +50,7 @@ class GroupMessageService {
     int perPage = 20,
   }) async {
     // Vérifier le cache d'abord
-    final cacheKey = '${matricule}_${page}_${perPage}';
+    final cacheKey = '${matricule}_${page}_$perPage';
     final cachedData = _cache[cacheKey];
 
     if (cachedData != null && !cachedData.isExpired()) {

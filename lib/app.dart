@@ -11,8 +11,8 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScreenWrapper(
-      child: const HomeScreen(),
       initialExtraScreen: initialExtraScreen,
+      child: const HomeScreen(),
     );
   }
 }

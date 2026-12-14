@@ -56,7 +56,7 @@ class Avis {
     
     return {
       'id': id.toString(),
-      'title': 'Avis de ${nom}',
+      'title': 'Avis de $nom',
       'subtitle': etablissement ?? 'Établissement non spécifié',
       'date': date,
       'establishment': etablissement ?? 'Établissement non spécifié',

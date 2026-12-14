@@ -225,7 +225,7 @@ class _TipsAdviceScreenState extends State<TipsAdviceScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.screenSurfaceThemed(context).withOpacity(0.0),
+                      AppColors.screenSurfaceThemed(context).withValues(alpha: 0.0),
                       AppColors.screenSurfaceThemed(context),
                     ],
                   ),
@@ -497,9 +497,9 @@ class _TipsAdviceScreenState extends State<TipsAdviceScreen>
             width: cardWidth,
             height: cardHeight,
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.1),
+              color: Colors.orange.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.orange.withOpacity(0.3)),
+              border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -511,7 +511,7 @@ class _TipsAdviceScreenState extends State<TipsAdviceScreen>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.orange.withOpacity(0.3),
+                        color: Colors.orange.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -707,8 +707,8 @@ class _AstuceCard extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  color.withOpacity(0.85),
-                                  color.withOpacity(0.45),
+                                  color.withValues(alpha: 0.85),
+                                  color.withValues(alpha: 0.45),
                                 ],
                               ),
                             ),
@@ -717,7 +717,7 @@ class _AstuceCard extends StatelessWidget {
                                 uiData['icon'] as IconData? ??
                                     Icons.lightbulb_outline,
                                 size: 36,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ),
@@ -756,7 +756,7 @@ class _AstuceCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.10),
+                          color: color.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(

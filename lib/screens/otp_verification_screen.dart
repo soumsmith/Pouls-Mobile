@@ -204,8 +204,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     AppColors.surfaceDark,
                   ]
                 : [
-                    AppColors.primary.withOpacity(0.05),
-                    AppColors.primary.withOpacity(0.1),
+                    AppColors.primary.withValues(alpha: 0.05),
+                    AppColors.primary.withValues(alpha: 0.1),
                   ],
           ),
         ),
@@ -229,7 +229,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         child: Container(
                           padding: EdgeInsets.all(isTablet ? 24.0 : 16.0),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
+                            color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(isTablet ? 28.0 : 20.0),
                           ),
                           child: Icon(
@@ -284,13 +284,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(isTablet ? 16.0 : 12.0),
                                   borderSide: BorderSide(
-                                    color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                                    color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(isTablet ? 16.0 : 12.0),
                                   borderSide: BorderSide(
-                                    color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                                    color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(

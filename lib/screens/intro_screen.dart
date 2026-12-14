@@ -124,8 +124,8 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.6),
-                    Colors.black.withOpacity(0.4),
+                    Colors.black.withValues(alpha: 0.6),
+                    Colors.black.withValues(alpha: 0.4),
                   ],
                 ),
               ),
@@ -243,10 +243,10 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
               AppDimensions.isTablet(context) ? AppDimensions.spacingXL : AppDimensions.spacingL,
             ),
             decoration: BoxDecoration(
-              color: (slide['color'] as Color).withOpacity(0.3),
+              color: (slide['color'] as Color).withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(AppDimensions.defaultBorderRadius),
               border: Border.all(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -276,7 +276,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
           slide['description'] as String,
           style: TextStyle(
             fontSize: AppDimensions.getFormSubtitleFontSize(context),
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
             height: 1.4,
           ),
           textAlign: TextAlign.center,
@@ -306,7 +306,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
           feature['desc'] as String,
           feature['color'] as Color,
           context,
-        )).toList(),
+        )),
       ],
     );
   }
@@ -325,10 +325,10 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
           Container(
             padding: EdgeInsets.all(AppDimensions.isTablet(context) ? AppDimensions.spacingS : AppDimensions.spacingXS),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: color.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppDimensions.smallBorderRadius),
               border: Border.all(
-                color: color.withOpacity(0.3),
+                color: color.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
@@ -356,7 +356,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                   description,
                   style: TextStyle(
                     fontSize: AppDimensions.isTablet(context) ? 14 : 13,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -440,7 +440,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
             height: 8,
             width: _currentPage == i ? 24 : 8,
             decoration: BoxDecoration(
-              color: _currentPage == i ? Colors.white : Colors.white.withOpacity(0.4),
+              color: _currentPage == i ? Colors.white : Colors.white.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(4),
             ),
           ),

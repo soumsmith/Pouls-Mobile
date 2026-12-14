@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../config/app_colors.dart';
 import '../services/text_size_service.dart';
 import '../config/app_dimensions.dart';
@@ -129,9 +130,10 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
               if (moduleIdentifiant.isNotEmpty &&
                   !ModuleAccessService().isModuleAccessible(moduleIdentifiant)) {
                 ModuleGuard.showLockedDialog(context);
-              } else if (onTap != null) {
-                onTap!();
+              } else {
+                onTap();
               }
+
             },
             child: SizedBox(
               height: height,
@@ -208,7 +210,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
                     color: overtitleColor ??
-                        textColor?.withOpacity(0.6) ??
+                        textColor?.withValues(alpha: 0.6) ??
                         AppColors.screenTextSecondaryThemed(context),
                   ),
                   textAlign: centerTitle ? TextAlign.center : null,
@@ -263,7 +265,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
                       subtitleFontSize ?? (isTablet ? 11 : 9),
                     ),
                     fontWeight: FontWeight.w500,
-                    color: textColor?.withOpacity(0.7) ??
+                    color: textColor?.withValues(alpha: 0.7) ??
                         AppColors.screenTextSecondaryThemed(context),
                   ),
                   textAlign:
@@ -313,7 +315,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
                         Icon(
                           Icons.location_on_outlined,
                           size: 10,
-                          color: textColor?.withOpacity(0.5) ??
+                          color: textColor?.withValues(alpha: 0.5) ??
                               AppColors.screenTextTertiary(context),
                         ),
                         const SizedBox(width: 2),
@@ -323,7 +325,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
                             style: TextStyle(
                               fontSize: textSizeService
                                   .getScaledFontSize(9),
-                              color: textColor?.withOpacity(0.5) ??
+                              color: textColor?.withValues(alpha: 0.5) ??
                                   AppColors.screenTextTertiary(context),
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -419,7 +421,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
             radius + innerBorderWidth + doubleBorderGap + outerBorderWidth,
           ),
           border: Border.all(
-            color: (outerBorderColor ?? effectiveColor).withOpacity(0.45),
+            color: (outerBorderColor ?? effectiveColor).withValues(alpha: 0.45),
             width: outerBorderWidth,
           ),
         ),
@@ -467,7 +469,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withOpacity(0.1),
+                            Colors.black.withValues(alpha: 0.1),
                           ],
                         ),
                       ),
@@ -586,28 +588,27 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
 
   Widget _buildImageOrIcon(BuildContext context) {
     if (imagePath != null && imagePath!.startsWith('http')) {
-      return Image.network(
-        imagePath!,
+      return CachedNetworkImage(
+        imageUrl: imagePath!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Image.asset(
+        memCacheWidth: 160,
+        memCacheHeight: 160,
+        errorWidget: (_, _, _) => Image.asset(
           'assets/images/img-shcool-not-found.jpg',
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(
+          errorBuilder: (_, _, _) => Icon(
             icon ?? Icons.image,
             color: color ?? AppColors.screenOrange,
             size: 40,
           ),
         ),
-        loadingBuilder: (_, child, progress) {
-          if (progress == null) return child;
-          return Center(
-            child: Icon(
-              icon ?? Icons.image,
-              color: (color ?? AppColors.screenOrange).withOpacity(0.5),
-              size: 40,
-            ),
-          );
-        },
+        placeholder: (_, _) => Center(
+          child: Icon(
+            icon ?? Icons.image,
+            color: (color ?? AppColors.screenOrange).withValues(alpha: 0.5),
+            size: 40,
+          ),
+        ),
       );
     }
 
@@ -615,7 +616,7 @@ class ImageMenuCardExternalTitle extends StatelessWidget {
       return Image.asset(
         imagePath!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Icon(
+        errorBuilder: (_, _, _) => Icon(
           icon ?? Icons.image,
           color: color ?? AppColors.screenOrange,
           size: 40,

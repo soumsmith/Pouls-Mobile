@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:async';
-import 'dart:convert';
 import '../utils/app_http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +8,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gal/gal.dart';
@@ -24,7 +22,6 @@ import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
 import '../services/text_size_service.dart';
 import '../widgets/custom_sliver_app_bar.dart';
-import '../widgets/custom_button.dart';
 import 'add_child_screen.dart';
 import '../widgets/scroll_to_top_fab.dart';
 import '../widgets/components/bottom_spacer.dart';
@@ -93,7 +90,7 @@ class _MessagesScreenState extends State<MessagesScreen>
   static const bool _enableAudioRecording = true;
 
   // ─── Conversations ──────────────────────────────────────────────────────
-  List<Conversation> _conversations = [];
+  final List<Conversation> _conversations = [];
   List<_LocalMessage> _localMessages = [];
   List<Child> _children = [];
 
@@ -562,7 +559,7 @@ class _MessagesScreenState extends State<MessagesScreen>
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: const Color(0xFF0288D1).withOpacity(0.1),
+            backgroundColor: const Color(0xFF0288D1).withValues(alpha: 0.1),
             backgroundImage: child.photoUrl != null
                 ? childPhotoProvider(child.photoUrl!)
                 : null,
@@ -637,10 +634,10 @@ class _MessagesScreenState extends State<MessagesScreen>
                margin: const EdgeInsets.only(top: 4),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.12),
+                color: Colors.orange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: Colors.orange.withOpacity(0.3),
+                  color: Colors.orange.withValues(alpha: 0.3),
                   width: 0.5,
                 ),
               ),
@@ -748,12 +745,12 @@ class _MessagesScreenState extends State<MessagesScreen>
 
     // Sent: Subtle transparent blue
     final Color bubbleColorMe = isDark
-        ? const Color(0xFF0288D1).withOpacity(0.20)
-        : const Color(0xFF0288D1).withOpacity(0.10);
+        ? const Color(0xFF0288D1).withValues(alpha: 0.20)
+        : const Color(0xFF0288D1).withValues(alpha: 0.10);
     // Received: Subtle transparent green
     final Color bubbleColorOther = isDark
-        ? const Color(0xFF4CAF50).withOpacity(0.20)
-        : const Color(0xFF4CAF50).withOpacity(0.10);
+        ? const Color(0xFF4CAF50).withValues(alpha: 0.20)
+        : const Color(0xFF4CAF50).withValues(alpha: 0.10);
         
     final Color bubbleBgColor = isMe ? bubbleColorMe : bubbleColorOther;
     
@@ -769,10 +766,10 @@ class _MessagesScreenState extends State<MessagesScreen>
     // Time stamp colors matching the tint
     final Color timeColorMe = isDark 
         ? const Color(0xFFB3E5FC) 
-        : const Color(0xFF0288D1).withOpacity(0.8);
+        : const Color(0xFF0288D1).withValues(alpha: 0.8);
     final Color timeColorOther = isDark 
         ? const Color(0xFFC8E6C9) 
-        : const Color(0xFF4CAF50).withOpacity(0.8);
+        : const Color(0xFF4CAF50).withValues(alpha: 0.8);
     final Color timeColor = isMe ? timeColorMe : timeColorOther;
 
     // Check if the body text is a placeholder (i.e. user has not associated a text to the attachment)
@@ -796,7 +793,7 @@ class _MessagesScreenState extends State<MessagesScreen>
               margin: const EdgeInsets.only(right: 6, bottom: 2),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF4CAF50).withOpacity(0.2)
+                    ? const Color(0xFF4CAF50).withValues(alpha: 0.2)
                     : const Color(0xFFE8F5E8),
                 shape: BoxShape.circle,
               ),
@@ -884,7 +881,7 @@ class _MessagesScreenState extends State<MessagesScreen>
                             placeholder: (context, url) => Container(
                               width: 200,
                               height: 150,
-                              color: textColor.withOpacity(0.1),
+                              color: textColor.withValues(alpha: 0.1),
                               child: Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
@@ -895,7 +892,7 @@ class _MessagesScreenState extends State<MessagesScreen>
                             errorWidget: (context, url, error) => Container(
                               width: 200,
                               height: 150,
-                              color: textColor.withOpacity(0.1),
+                              color: textColor.withValues(alpha: 0.1),
                               child: Center(
                                 child: Icon(
                                   Icons.broken_image,
@@ -1049,7 +1046,7 @@ class _MessagesScreenState extends State<MessagesScreen>
                           borderRadius: BorderRadius.circular(22),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0288D1).withOpacity(0.3),
+                              color: const Color(0xFF0288D1).withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -1097,7 +1094,7 @@ class _MessagesScreenState extends State<MessagesScreen>
                                   (_isRecording
                                           ? const Color(0xFFEF4444)
                                           : const Color(0xFF0288D1))
-                                      .withOpacity(0.35),
+                                      .withValues(alpha: 0.35),
                               blurRadius: _isRecording ? 12 : 8,
                               spreadRadius: _isRecording ? 2 : 0,
                               offset: const Offset(0, 3),
@@ -1133,11 +1130,11 @@ class _MessagesScreenState extends State<MessagesScreen>
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF0288D1).withOpacity(0.15)
+            ? const Color(0xFF0288D1).withValues(alpha: 0.15)
             : const Color(0xFFE3F2FD),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFF0288D1).withOpacity(0.2),
+          color: const Color(0xFF0288D1).withValues(alpha: 0.2),
           width: 0.5,
         ),
       ),
@@ -1160,7 +1157,7 @@ class _MessagesScreenState extends State<MessagesScreen>
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFF0288D1).withOpacity(0.12),
+                color: const Color(0xFF0288D1).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -1194,7 +1191,7 @@ class _MessagesScreenState extends State<MessagesScreen>
                     'Image sélectionnée',
                     style: TextStyle(
                       fontSize: 11,
-                      color: const Color(0xFF0288D1).withOpacity(0.7),
+                      color: const Color(0xFF0288D1).withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -1236,11 +1233,11 @@ class _MessagesScreenState extends State<MessagesScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFFEF4444).withOpacity(0.15)
+            ? const Color(0xFFEF4444).withValues(alpha: 0.15)
             : const Color(0xFFFFEBEE),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFFEF4444).withOpacity(0.3),
+          color: const Color(0xFFEF4444).withValues(alpha: 0.3),
           width: 0.5,
         ),
       ),
@@ -1351,8 +1348,9 @@ class _MessagesScreenState extends State<MessagesScreen>
       );
       _recordDuration = Duration.zero;
       _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted)
+        if (mounted) {
           setState(() => _recordDuration += const Duration(seconds: 1));
+        }
       });
       setState(() => _isRecording = true);
     } catch (e) {
@@ -1774,7 +1772,7 @@ class _AudioBubbleState extends State<_AudioBubble> {
     final Color colorOther = isDark ? const Color(0xFFE8F5E8) : const Color(0xFF1B5E20);
     
     final color = widget.isMe ? colorMe : colorOther;
-    final trackColor = color.withOpacity(0.25);
+    final trackColor = color.withValues(alpha: 0.25);
 
     // ── État : chargement initial ──────────────────────────────────────────
     if (_isLoading) {
@@ -1794,7 +1792,7 @@ class _AudioBubbleState extends State<_AudioBubble> {
             'Chargement...',
             style: TextStyle(
               fontSize: 11,
-              color: color.withOpacity(0.7),
+              color: color.withValues(alpha: 0.7),
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -1811,7 +1809,7 @@ class _AudioBubbleState extends State<_AudioBubble> {
           const SizedBox(width: 6),
           Text(
             'Audio indisponible',
-            style: TextStyle(fontSize: 11, color: color.withOpacity(0.7)),
+            style: TextStyle(fontSize: 11, color: color.withValues(alpha: 0.7)),
           ),
         ],
       );
@@ -1851,7 +1849,7 @@ class _AudioBubbleState extends State<_AudioBubble> {
             const SizedBox(height: 4),
             Text(
               '${_formatDuration(_position)} / ${_formatDuration(_total)}',
-              style: TextStyle(fontSize: 10, color: color.withOpacity(0.8)),
+              style: TextStyle(fontSize: 10, color: color.withValues(alpha: 0.8)),
             ),
           ],
         ),

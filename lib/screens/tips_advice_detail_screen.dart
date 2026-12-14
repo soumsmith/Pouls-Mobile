@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/astuce_conseil.dart';
 import '../config/app_colors.dart';
@@ -11,12 +10,10 @@ import '../widgets/components/custom_button.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/components/bottom_spacer.dart';
 import '../utils/image_helper.dart';
-import '../utils/html_helper.dart';
 import '../widgets/scroll_to_top_fab.dart';
 import '../widgets/share_bottom_sheet.dart';
 import '../widgets/image_menu_card_external_title.dart';
 import '../widgets/see_more_card.dart';
-import '../config/app_config.dart';
 import '../services/app_share_service.dart';
 import '../services/astuce_conseil_service.dart';
 import '../services/auth_service.dart';
@@ -437,7 +434,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
           Expanded(
             child: _InfoCard(
               icon: Icons.lightbulb_outline,
-              iconBg: _C.orange.withOpacity(0.12),
+              iconBg: _C.orange.withValues(alpha: 0.12),
               iconColor: _C.orange,
               title: 'Conseil',
               subtitle: widget.astuce.toUiMap()['date'] as String,
@@ -447,7 +444,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
           Expanded(
             child: _InfoCard(
               icon: Icons.favorite_rounded,
-              iconBg: _C.rose.withOpacity(0.12),
+              iconBg: _C.rose.withValues(alpha: 0.12),
               iconColor: _C.rose,
               title: '$_likesCount J\'aime',
               subtitle: 'Interactions',
@@ -590,7 +587,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
                   ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? _C.emerald.withOpacity(0.2)
+                        ? _C.emerald.withValues(alpha: 0.2)
                         : _C.emeraldLight,
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -612,7 +609,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _comments.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) => _buildCommentCard(_comments[i]),
           ),
         ] else ...[
@@ -698,7 +695,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: _C.orange.withOpacity(0.12),
+                    color: _C.orange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -732,7 +729,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: totalCount,
-            separatorBuilder: (_, __) => const SizedBox(width: 0),
+            separatorBuilder: (_, _) => const SizedBox(width: 0),
             itemBuilder: (context, i) {
               if (i < displayItemCount) {
                 return _buildOtherTipCard(_otherTips[i], i);
@@ -852,7 +849,7 @@ class _TipsAdviceDetailScreenState extends State<TipsAdviceDetailScreen>
               CircleAvatar(
                 radius: 18,
                 backgroundColor: isDark
-                    ? _C.emerald.withOpacity(0.2)
+                    ? _C.emerald.withValues(alpha: 0.2)
                     : _C.emeraldLight,
                 child: Text(
                   author.isNotEmpty ? author[0].toUpperCase() : '?',
@@ -948,7 +945,7 @@ class _HeroBanner extends StatelessWidget {
             )
           else
             Container(
-              color: _C.orange.withOpacity(0.1),
+              color: _C.orange.withValues(alpha: 0.1),
               child: const Icon(
                 Icons.lightbulb_outline,
                 size: 64,
@@ -961,9 +958,9 @@ class _HeroBanner extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.5),
+                  Colors.black.withValues(alpha: 0.5),
                   Colors.transparent,
-                  Colors.black.withOpacity(0.9),
+                  Colors.black.withValues(alpha: 0.9),
                 ],
                 stops: const [0.0, 0.4, 1.0],
               ),
@@ -1019,7 +1016,7 @@ class _HeroBanner extends StatelessWidget {
 
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.9),
+      barrierColor: Colors.black.withValues(alpha: 0.9),
       builder: (BuildContext context) {
         return Material(
           type: MaterialType.transparency,
@@ -1110,9 +1107,9 @@ class _NavIconBtn extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.3),
+        color: Colors.black.withValues(alpha: 0.3),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Center(child: Icon(icon, color: iconColor, size: 20)),
     );
@@ -1201,7 +1198,7 @@ class _ExpandableText extends StatefulWidget {
   final String text;
   final int maxLines;
 
-  const _ExpandableText({required this.text, this.maxLines = 6});
+  const _ExpandableText({required this.text}) : maxLines = 6;
 
   @override
   State<_ExpandableText> createState() => _ExpandableTextState();

@@ -28,7 +28,7 @@ class SubtleRetryButton extends StatelessWidget {
 
   /// Couleur de fond claire basée sur la couleur principale
   Color get _backgroundColor {
-    return color.withOpacity(0.15);
+    return color.withValues(alpha: 0.15);
   }
 
   @override
@@ -45,7 +45,7 @@ class SubtleRetryButton extends StatelessWidget {
           boxShadow: showShadow
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -93,7 +93,7 @@ class SubtleRetryButtonFilled extends StatelessWidget {
           boxShadow: showShadow
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.3),
+                    color: color.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -135,10 +135,10 @@ class SubtleRetryButtonWithText extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             width: 1,
           ),
         ),

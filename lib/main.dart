@@ -7,10 +7,8 @@ import 'screens/splash_screen.dart';
 import 'screens/cart_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/inscription_screen.dart';
 import 'screens/deep_link_resolver_screen.dart';
 import 'app.dart';
-import 'models/child.dart';
 import 'services/theme_service.dart';
 import 'services/database_service.dart';
 import 'services/auth_service.dart';
@@ -20,7 +18,6 @@ import 'services/onesignal_service.dart';
 import 'services/connectivity_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/app_log_service.dart';
-import 'utils/notification_helper.dart';
 
 // NavigatorKey global pour accéder au contexte depuis n'importe quel écran
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

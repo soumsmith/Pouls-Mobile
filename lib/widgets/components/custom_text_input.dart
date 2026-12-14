@@ -22,7 +22,7 @@ class CustomTextInput extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   const CustomTextInput({
-    Key? key,
+    super.key,
     required this.label,
     required this.hint,
     required this.icon,
@@ -39,7 +39,7 @@ class CustomTextInput extends StatelessWidget {
     this.suffixIcon,
     this.textInputAction,
     this.onSubmitted,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

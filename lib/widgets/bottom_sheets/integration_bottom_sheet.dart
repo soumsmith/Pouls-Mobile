@@ -18,7 +18,6 @@ import 'package:parents_responsable/widgets/custom_file_field.dart';
 import 'package:parents_responsable/widgets/custom_loader.dart';
 import 'package:parents_responsable/utils/notification_helper.dart';
 
-import '../components/bottom_spacer.dart';
 
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -541,7 +540,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
         loaderColor: Colors.red,
         size: 80.0,
         showBackground: true,
-        backgroundColor: Colors.white.withOpacity(0.9),
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
       ),
     );
 
@@ -594,7 +593,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       builder: (dialogContext) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -605,7 +604,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 30,
                 offset: const Offset(0, 10),
               ),
@@ -626,7 +625,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF10B981).withOpacity(0.3),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -781,7 +780,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
                                 ? [
                                     BoxShadow(
                                       color:
-                                          AppColors.integrationBlue.withOpacity(0.25),
+                                          AppColors.integrationBlue.withValues(alpha: 0.25),
                                       blurRadius: 6,
                                       spreadRadius: 1,
                                     ),
@@ -789,7 +788,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
                                 : isCompleted
                                 ? [
                                     BoxShadow(
-                                      color: Colors.green.withOpacity(0.25),
+                                      color: Colors.green.withValues(alpha: 0.25),
                                       blurRadius: 4,
                                       spreadRadius: 1,
                                     ),
@@ -957,9 +956,9 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.green.withOpacity(isDark ? 0.12 : 0.08),
+        color: Colors.green.withValues(alpha: isDark ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green.withOpacity(0.3)),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -967,7 +966,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.15),
+              color: Colors.green.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -1014,7 +1013,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF0F0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.2)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -1363,7 +1362,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF222222) : AppColors.screenSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? const Color(0xFF333333) : AppColors.screenDivider.withOpacity(0.3)),
+        border: Border.all(color: isDark ? const Color(0xFF333333) : AppColors.screenDivider.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1445,7 +1444,7 @@ class _IntegrationFormContentState extends State<IntegrationFormContent> {
                   height: 34,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? AppColors.screenOrange.withOpacity(0.15)
+                        ? AppColors.screenOrange.withValues(alpha: 0.15)
                         : AppColors.screenOrangeLight,
                     borderRadius: BorderRadius.circular(
                       AppDimensions.getBadgeBorderRadius(context),

@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../models/blog.dart';
 import '../models/ecole.dart';
 import '../config/app_colors.dart';
 import '../services/ecole_api_service.dart';
 import '../services/auth_service.dart';
-import '../widgets/components/section_row.dart';
 import '../widgets/share_bottom_sheet.dart';
 import 'establishment_detail_screen.dart';
 import '../widgets/custom_sliver_app_bar.dart';
@@ -17,7 +15,6 @@ import '../config/app_dimensions.dart';
 import '../widgets/components/custom_button.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/components/bottom_spacer.dart';
-import '../config/app_config.dart';
 import '../services/app_share_service.dart';
 import '../services/blog_service.dart';
 import '../widgets/image_menu_card_external_title.dart';
@@ -100,7 +97,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
 
   Future<void> _fetchComments() async {
     final slug = widget.blog.slug;
-    if (slug == null || slug.isEmpty) {
+    if (slug.isEmpty) {
       if (mounted) {
         setState(() => _isLoadingComments = false);
       }
@@ -121,7 +118,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
 
   Future<void> _checkLikeStatus() async {
     final slug = widget.blog.slug;
-    if (slug == null || slug.isEmpty) return;
+    if (slug.isEmpty) return;
     
     final user = AuthService.instance.getCurrentUser();
     if (user == null) return;
@@ -167,7 +164,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
   // ── actions ─────────────────────────────────
   Future<void> _toggleBookmark() async {
     final slug = widget.blog.slug;
-    if (slug == null || slug.isEmpty) return;
+    if (slug.isEmpty) return;
     
     final user = AuthService.instance.getCurrentUser();
     if (user == null) {
@@ -199,7 +196,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
 
   void _showShareMenu() {
     final slug = widget.blog.slug;
-    if (slug != null && slug.isNotEmpty) {
+    if (slug.isNotEmpty) {
       final user = AuthService.instance.getCurrentUser();
       if (user != null) {
         _blogService.recordShare(
@@ -231,7 +228,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
   }
 
   Future<void> _visitSchool() async {
-    final code = widget.blog.codeecole?.trim() ?? '';
+    final code = widget.blog.codeecole.trim() ?? '';
     if (code.isEmpty) {
       if (MainScreenWrapper.maybeOf(context) != null) {
         MainScreenWrapper.of(context).updateCurrentIndex(2);
@@ -271,7 +268,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
 
   Future<void> _submitComment() async {
     final slug = widget.blog.slug;
-    if (slug == null || slug.isEmpty) return;
+    if (slug.isEmpty) return;
 
     final user = AuthService.instance.getCurrentUser();
     if (user == null) {
@@ -484,7 +481,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
           Expanded(
             child: _InfoCard(
               icon: uiData['icon'] as IconData,
-              iconBg: typeColor.withOpacity(0.12),
+              iconBg: typeColor.withValues(alpha: 0.12),
               iconColor: typeColor,
               title: uiData['type'] as String,
               subtitle: uiData['date'] as String,
@@ -710,7 +707,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _schoolBlogs.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 0),
+            separatorBuilder: (_, _) => const SizedBox(width: 0),
             itemBuilder: (context, i) =>
                 _buildSchoolBlogCard(_schoolBlogs[i], i),
           ),
@@ -803,7 +800,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
                       height: 38,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? _C.emerald.withOpacity(0.2)
+                            ? _C.emerald.withValues(alpha: 0.2)
                             : _C.emeraldLight,
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -920,7 +917,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? _C.emerald.withOpacity(0.2) : _C.emeraldLight,
+                    color: isDark ? _C.emerald.withValues(alpha: 0.2) : _C.emeraldLight,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -941,7 +938,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _comments.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) => _buildCommentCard(_comments[i]),
           ),
         ] else ...[
@@ -999,7 +996,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen>
               CircleAvatar(
                 radius: 18,
                 backgroundColor: isDark
-                    ? _C.emerald.withOpacity(0.2)
+                    ? _C.emerald.withValues(alpha: 0.2)
                     : _C.emeraldLight,
                 child: Text(
                   author.isNotEmpty ? author[0].toUpperCase() : '?',
@@ -1132,7 +1129,7 @@ class _HeroBanner extends StatelessWidget {
             child: InteractiveViewer(
               minScale: 0.5,
               maxScale: 4.0,
-              child: Image.network(imageUrl),
+              child: CachedNetworkImage(imageUrl: imageUrl),
             ),
           ),
         ),
@@ -1147,10 +1144,10 @@ class _HeroBanner extends StatelessWidget {
       children: [
         // Image de fond
         blog.image != null && blog.image!.isNotEmpty
-            ? Image.network(
-                blog.image!,
+            ? CachedNetworkImage(
+                imageUrl: blog.image!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _buildPlaceholder(),
+                errorWidget: (_, _, _) => _buildPlaceholder(),
               )
             : _buildPlaceholder(),
 
@@ -1167,9 +1164,9 @@ class _HeroBanner extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.2),
-                  Colors.black.withOpacity(0.55),
-                  Colors.black.withOpacity(0.9),
+                  Colors.black.withValues(alpha: 0.2),
+                  Colors.black.withValues(alpha: 0.55),
+                  Colors.black.withValues(alpha: 0.9),
                 ],
                 stops: const [0.0, 0.5, 1.0],
               ),
@@ -1192,7 +1189,7 @@ class _HeroBanner extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: typeColor.withOpacity(0.85),
+                  color: typeColor.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -1266,7 +1263,7 @@ class _HeroBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [typeColor.withOpacity(0.85), typeColor.withOpacity(0.4)],
+          colors: [typeColor.withValues(alpha: 0.85), typeColor.withValues(alpha: 0.4)],
         ),
       ),
       child: const Icon(Icons.article_rounded, color: Colors.white24, size: 80),
@@ -1298,7 +1295,7 @@ class _NavIconBtn extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.35),
+          color: Colors.black.withValues(alpha: 0.35),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: iconColor ?? Colors.white, size: 18),
@@ -1340,7 +1337,7 @@ class _ActionIcon extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: bgColor.withOpacity(0.35),
+              color: bgColor.withValues(alpha: 0.35),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -1439,7 +1436,7 @@ class _ExpandableText extends StatefulWidget {
   final String text;
   final int maxLines;
 
-  const _ExpandableText({required this.text, this.maxLines = 6});
+  const _ExpandableText({required this.text}) : maxLines = 6;
 
   @override
   State<_ExpandableText> createState() => _ExpandableTextState();

@@ -11,13 +11,13 @@ class ScrollToTopFab extends StatefulWidget {
   final bool useGlassEffect;
 
   const ScrollToTopFab({
-    Key? key,
+    super.key,
     required this.scrollController,
     this.showOffset = 200.0,
     this.bottomSpacerHeight = 40.0,
     this.isScrollToTop = true,
     this.useGlassEffect = false,
-  }) : super(key: key);
+  });
 
   @override
   State<ScrollToTopFab> createState() => _ScrollToTopFabState();
@@ -90,7 +90,7 @@ class _ScrollToTopFabState extends State<ScrollToTopFab> {
       disabledElevation: 0,
       onPressed: _performAction,
       backgroundColor: widget.useGlassEffect
-          ? (isDarkMode ? Colors.grey[800]!.withOpacity(0.5) : Colors.white.withOpacity(0.6))
+          ? (isDarkMode ? Colors.grey[800]!.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.6))
           : (isDarkMode ? Colors.grey[800] : Colors.white),
       foregroundColor: Theme.of(context).primaryColor,
       shape: const CircleBorder(

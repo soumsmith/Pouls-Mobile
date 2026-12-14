@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:parents_responsable/config/app_colors.dart';
 import 'package:parents_responsable/config/app_dimensions.dart';
 import 'package:parents_responsable/models/event.dart'; // Import du modèle
@@ -250,9 +251,9 @@ class _SchoolEventBottomSheetState extends State<SchoolEventBottomSheet> {
                   child: Container(
                     width: AppDimensions.getEventImageSize(context),
                     height: AppDimensions.getEventImageSize(context),
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     child: imageUrl != null && imageUrl.isNotEmpty
-                        ? Image.network(imageUrl, fit: BoxFit.cover)
+                        ? CachedNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover)
                         : Icon(Icons.event_note, color: color, size: 30),
                   ),
                 ),
@@ -276,7 +277,7 @@ class _SchoolEventBottomSheetState extends State<SchoolEventBottomSheet> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.calendar_today, size: 12, color: color.withOpacity(0.8)),
+                          Icon(Icons.calendar_today, size: 12, color: color.withValues(alpha: 0.8)),
                           const SizedBox(width: 4),
                           Text(
                             eventData['date'] ?? '',
@@ -305,7 +306,7 @@ class _SchoolEventBottomSheetState extends State<SchoolEventBottomSheet> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text(
@@ -335,9 +336,9 @@ class _SchoolEventBottomSheetState extends State<SchoolEventBottomSheet> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withOpacity(0.1),
+              color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF8B5CF6).withOpacity(0.3)),
+              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
             ),
             child: const Text(
               'Voir plus d\'événements',

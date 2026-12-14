@@ -2,19 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../utils/child_photo.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:parents_responsable/widgets/payment_verification_dialog.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:parents_responsable/screens/inscription_screen.dart'
     as inscription;
-import 'package:parents_responsable/widgets/image_menu_card.dart';
 import 'package:parents_responsable/widgets/main_screen_wrapper.dart';
 import '../services/student_scolarite_service.dart';
-import '../widgets/bottom_sheets/school_event_bottom_sheet.dart';
 import 'all_events_screen.dart';
 import 'package:parents_responsable/widgets/image_menu_card_external_title.dart';
-import '../widgets/module_guard.dart';
 import '../widgets/school_life_item_card.dart';
 import '../widgets/custom_loader.dart';
 import '../widgets/custom_button.dart';
@@ -44,8 +41,6 @@ import '../models/student_timetable.dart';
 import '../services/school_service.dart';
 import '../widgets/payment_bottom_sheet.dart';
 import '../widgets/paiement_historique_bottom_sheet.dart';
-import '../widgets/bottom_sheets/bottom_sheet_header.dart';
-import '../widgets/bottom_sheets/scolarite_bottom_sheet.dart';
 import 'messages_screen.dart';
 import '../services/access_control_service.dart';
 import '../models/access_control.dart';
@@ -70,7 +65,6 @@ import '../widgets/scroll_to_top_fab.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import 'subscription_screen.dart';
 import '../services/subscription_service.dart';
-import '../models/subscription_offer.dart';
 import '../widgets/section_header_widget.dart';
 import '../widgets/components/section_row.dart';
 import '../utils/notification_helper.dart';
@@ -88,18 +82,14 @@ import '../services/inscription_api_service.dart' as api_service;
 import '../models/group_message.dart';
 import '../models/ecole.dart';
 import '../services/group_message_service.dart';
-import '../widgets/custom_loader.dart';
 import '../services/ecole_eleve_service.dart';
 import '../services/statistiques_presence_service.dart';
 import '../services/gestion_presence_eleve_service.dart';
 import '../models/gestion_presence_eleve_entry.dart';
-import 'package:parents_responsable/utils/app_http.dart' as http;
-import '../widgets/subtle_retry_button.dart';
 import '../widgets/bottom_sheets/integration_request_bottom_sheet.dart';
-import '../widgets/custom_text_field.dart';
 import '../services/consultation_api_service.dart';
+import '../services/ecole_classe_resolver.dart';
 import '../models/annee_consultation.dart';
-import '../models/classe_consultation.dart';
 import '../models/ecole_avec_classes.dart';
 import '../models/eleve_module_etablissement.dart';
 import '../models/bulletin_consultation.dart';
@@ -435,17 +425,17 @@ class _ChildListScreenState extends State<ChildListScreen>
   bool _isLoadingPresenceStats = false;
 
   // Variables pour les demandes d'intégration
-  List<Ecole> _ecoles = [];
-  bool _isLoadingEcoles = false;
+  final List<Ecole> _ecoles = [];
+  final bool _isLoadingEcoles = false;
   int? _selectedEcoleId;
   String? _selectedEcoleName;
-  bool _isLoadingIntegrationRequest = false;
+  final bool _isLoadingIntegrationRequest = false;
 
   // Variables pour les notifications
   List<GroupMessage> _notifications = [];
   bool _isLoadingNotifications = false;
   bool _notificationsLoaded = false; // ✅ AJOUT ICI
-  Set<String> _expandedNotificationIds =
+  final Set<String> _expandedNotificationIds =
       <String>{}; // IDs des notifications étendues
 
   // Variables pour les notifications d'échéance
@@ -500,6 +490,7 @@ class _ChildListScreenState extends State<ChildListScreen>
   List<dynamic>? _bulletins;
   bool _isLoadingBulletins = false;
   final ConsultationApiService _consultationApi = ConsultationApiService();
+  late final EcoleClasseResolver _ecoleClasseResolver = EcoleClasseResolver(_consultationApi);
   String? _consultationSchoolId;
   // Enregistrés à l'ajout de l'enfant (add_child_screen) pour les
   // établissements sans ecoleId legacy correspondant.
@@ -805,7 +796,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       print(
         '📦 Chargement des commandes pour le téléphone: ${currentUser!.phone}',
       );
-      final orders = await OrderService().getUserOrders(currentUser!.phone);
+      final orders = await OrderService().getUserOrders(currentUser.phone);
 
       if (mounted) {
         setState(() {
@@ -1064,7 +1055,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       'Total notifications automatiques: ${_notifications.length + (_echeanceNotification?.hasUnpaidFees == true ? 1 : 0)}',
     );
     print(
-      'Badge du bouton notification sera mis à jour avec: ${totalNotificationsCount}',
+      'Badge du bouton notification sera mis à jour avec: $totalNotificationsCount',
     );
   }
 
@@ -1377,7 +1368,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 opacity: _isLoading ? 1 : 0,
                 duration: const Duration(milliseconds: 250),
                 child: Container(
-                  color: AppColors.screenBg(context).withOpacity(0.6),
+                  color: AppColors.screenBg(context).withValues(alpha: 0.6),
                   child: const CustomLoader(
                     message: 'Chargement des informations...',
                     loaderColor: AppColors.primary,
@@ -1559,9 +1550,9 @@ class _ChildListScreenState extends State<ChildListScreen>
     final now = DateTime.now();
     final weekday = now.weekday;
     String todayStr = 'Lundi';
-    if (weekday == 2)
+    if (weekday == 2) {
       todayStr = 'Mardi';
-    else if (weekday == 3)
+    } else if (weekday == 3)
       todayStr = 'Mercredi';
     else if (weekday == 4)
       todayStr = 'Jeudi';
@@ -1691,7 +1682,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           throw Exception(
             '${widget.child.firstName} n\'a pas encore été affecté(e) à une '
             'classe pour l\'année ${annee.libelle} par '
-            '${widget.child.establishment ?? "l\'établissement"}. '
+            '${widget.child.establishment ?? "l'établissement"}. '
             'Contactez l\'école pour finaliser l\'inscription.',
           );
         }
@@ -1832,7 +1823,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           throw Exception(
             '${widget.child.firstName} n\'a pas encore été affecté(e) à une '
             'classe pour l\'année ${annee.libelle} par '
-            '${widget.child.establishment ?? "l\'établissement"}. '
+            '${widget.child.establishment ?? "l'établissement"}. '
             'Contactez l\'école pour finaliser l\'inscription.',
           );
         }
@@ -2227,7 +2218,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           throw Exception(
             '${widget.child.firstName} n\'a pas encore été affecté(e) à une '
             'classe pour l\'année ${annee.libelle} par '
-            '${widget.child.establishment ?? "l\'établissement"}. '
+            '${widget.child.establishment ?? "l'établissement"}. '
             'Contactez l\'école pour finaliser l\'inscription.',
           );
         }
@@ -2450,7 +2441,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       title: 'Notifications',
       subtitle: (_isLoadingNotifications || _isLoadingEcheance)
           ? 'Chargement en cours...'
-          : '${totalNotificationsCount} notification${totalNotificationsCount > 1 ? 's' : ''}',
+          : '$totalNotificationsCount notification${totalNotificationsCount > 1 ? 's' : ''}',
       icon: Icons.notifications_rounded,
       imagePath: 'assets/images/icons/notifications.png',
       imageBorderRadius: AppDimensions.getImageBorderRadius(context),
@@ -2559,8 +2550,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF1976D2).withOpacity(0.2),
-                          const Color(0xFF42A5F5).withOpacity(0.2),
+                          const Color(0xFF1976D2).withValues(alpha: 0.2),
+                          const Color(0xFF42A5F5).withValues(alpha: 0.2),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -2784,8 +2775,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      const Color(0xFF1976D2).withOpacity(0.1),
-                                      const Color(0xFF42A5F5).withOpacity(0.05),
+                                      const Color(0xFF1976D2).withValues(alpha: 0.1),
+                                      const Color(0xFF42A5F5).withValues(alpha: 0.05),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -2794,7 +2785,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                   border: Border.all(
                                     color: const Color(
                                       0xFF1976D2,
-                                    ).withOpacity(0.3),
+                                    ).withValues(alpha: 0.3),
                                     width: 1,
                                   ),
                                 ),
@@ -2904,17 +2895,14 @@ class _ChildListScreenState extends State<ChildListScreen>
                   ),
                   InteractiveViewer(
                     child: Center(
-                      child: Image.network(
-                        attachmentUrl,
+                      child: CachedNetworkImage(
+                        imageUrl: attachmentUrl,
                         fit: BoxFit.contain,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return const Center(
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                            ),
-                          );
-                        },
+                        placeholder: (context, url) => const Center(
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -2937,30 +2925,24 @@ class _ChildListScreenState extends State<ChildListScreen>
         },
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            attachmentUrl,
+          child: CachedNetworkImage(
+            imageUrl: attachmentUrl,
             width: double.infinity,
             height: 140,
             fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
+            placeholder: (context, url) {
               return Container(
                 width: double.infinity,
                 height: 140,
                 color: isDark
                     ? const Color(0xFF2A2A2A)
                     : const Color(0xFFF5F5F5),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    value: progress.expectedTotalBytes != null
-                        ? progress.cumulativeBytesLoaded /
-                              (progress.expectedTotalBytes ?? 1)
-                        : null,
-                  ),
+                child: const Center(
+                  child: CircularProgressIndicator(),
                 ),
               );
             },
-            errorBuilder: (context, error, stackTrace) {
+            errorWidget: (context, url, error) {
               return Container(
                 width: double.infinity,
                 height: 140,
@@ -3362,7 +3344,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
+                    color: Colors.red.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
@@ -3437,9 +3419,9 @@ class _ChildListScreenState extends State<ChildListScreen>
                 height: 70,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
@@ -3476,7 +3458,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       _displayedEstablishmentOverride ?? widget.child.establishment,
                       style: TextStyle(
                         fontSize: _textSizeService.getScaledFontSize(13),
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -3489,7 +3471,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                   : widget.child.grade),
                           style: TextStyle(
                             fontSize: _textSizeService.getScaledFontSize(14),
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -3499,7 +3481,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                             '|',
                             style: TextStyle(
                               fontSize: _textSizeService.getScaledFontSize(14),
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withValues(alpha: 0.5),
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -3508,7 +3490,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                             _eleveDetail!['sexe']?.toString() ?? 'N/A',
                             style: TextStyle(
                               fontSize: _textSizeService.getScaledFontSize(14),
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -3547,7 +3529,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         ),
         decoration: BoxDecoration(
           color: isClickable
-              ? Colors.white.withOpacity(0.25)
+              ? Colors.white.withValues(alpha: 0.25)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(
             AppDimensions.getProfileDetailsBorderRadius(context) * 0.5,
@@ -3560,7 +3542,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             Icon(
               icon,
               size: AppDimensions.getActionButtonSize(context) * 0.35,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
             SizedBox(
               width: AppDimensions.getProfileDetailsSpacing(context) * 0.5,
@@ -3576,7 +3558,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       fontSize:
                           AppDimensions.getDetailsButtonFontSize(context) *
                           0.85,
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w500,
                     ),
                     maxLines: 1,
@@ -3595,7 +3577,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       color: defaultColor,
                       fontWeight: FontWeight.w600,
                       decoration: isClickable ? TextDecoration.underline : null,
-                      decorationColor: Colors.white.withOpacity(0.5),
+                      decorationColor: Colors.white.withValues(alpha: 0.5),
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -3611,7 +3593,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: Icon(
                   Icons.call,
                   size: AppDimensions.getActionButtonSize(context) * 0.3,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
           ],
@@ -3628,7 +3610,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         vertical: AppDimensions.getProfileDetailsSpacing(context) * 0.5,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(
           AppDimensions.getProfileDetailsBorderRadius(context) * 0.5,
         ),
@@ -3684,7 +3666,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       border: Border.all(color: Colors.grey.shade300),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -3903,7 +3885,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -3915,10 +3897,10 @@ class _ChildListScreenState extends State<ChildListScreen>
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.15),
+                    color: Colors.orange.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.orange.withOpacity(0.3),
+                      color: Colors.orange.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -3979,9 +3961,9 @@ class _ChildListScreenState extends State<ChildListScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.08),
+              color: Colors.red.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.red.withOpacity(0.2), width: 1),
+              border: Border.all(color: Colors.red.withValues(alpha: 0.2), width: 1),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -4138,7 +4120,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.15),
+                color: iconColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: iconColor, size: 20),
@@ -4168,7 +4150,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.3), width: 1),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.3), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4178,7 +4160,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.15),
+                  color: Colors.red.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -4243,7 +4225,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               : (isDarkMode ? Colors.grey[800] : Colors.grey[50]),
           borderRadius: BorderRadius.circular(12),
           border: isClickable
-              ? Border.all(color: Colors.blue.withOpacity(0.2), width: 1)
+              ? Border.all(color: Colors.blue.withValues(alpha: 0.2), width: 1)
               : Border.all(
                   color: isDarkMode ? Colors.grey[700]! : Colors.grey[200]!,
                   width: 1,
@@ -4255,7 +4237,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isClickable
-                    ? Colors.blue.withOpacity(0.15)
+                    ? Colors.blue.withValues(alpha: 0.15)
                     : (isDarkMode ? Colors.grey[700] : Colors.grey[200]),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -4469,7 +4451,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               enableOuterBorder: true,
               innerBorderWidth: 0.5,
               outerBorderWidth: 0.5,
-              innerBorderColor: const Color(0xFFF59E0B).withOpacity(0.3),
+              innerBorderColor: const Color(0xFFF59E0B).withValues(alpha: 0.3),
               color: const Color(0xFFF59E0B),
               moduleIdentifiant: '',
               onTap: () {
@@ -4941,7 +4923,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                       thickness: 1,
                                       color:
                                           (isDark ? Colors.white : Colors.black)
-                                              .withOpacity(0.08),
+                                              .withValues(alpha: 0.08),
                                     ),
                                   ),
                               ];
@@ -5052,7 +5034,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
                     itemCount: group1Items.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 16),
+                    separatorBuilder: (_, _) => const SizedBox(width: 16),
                     itemBuilder: (context, index) {
                       final item = group1Items[index];
                       final card = ImageMenuCardExternalTitle(
@@ -5071,8 +5053,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                         enableOuterBorder: true,
                         innerBorderWidth: 0.5, // Très petit contour
                         outerBorderWidth: 0.5,
-                        innerBorderColor: (item['color'] as Color).withOpacity(
-                          0.3,
+                        innerBorderColor: (item['color'] as Color).withValues(
+                          alpha: 0.3,
                         ),
                         color: item['color'] as Color,
                         actionText: item['actionText'] as String?,
@@ -5652,7 +5634,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFFF7A3C).withOpacity(0.1),
+            color: const Color(0xFFFF7A3C).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, size: 16, color: const Color(0xFFFF7A3C)),
@@ -5774,7 +5756,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       cards.add(
         _buildEnhancedSummaryCard(
           'Moy. Annuelle',
-          '${_moyenneAnnuelleProjettee!.toStringAsFixed(2)}',
+          _moyenneAnnuelleProjettee!.toStringAsFixed(2),
           Colors.green,
           Icons.trending_up,
           subtitle: 'Projetée',
@@ -5786,7 +5768,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       cards.add(
         _buildEnhancedSummaryCard(
           'Moy. Annuelle',
-          '${_moyGeneral!.toStringAsFixed(2)}',
+          _moyGeneral!.toStringAsFixed(2),
           Colors.green,
           Icons.trending_up,
           subtitle: 'Générale',
@@ -5922,12 +5904,12 @@ class _ChildListScreenState extends State<ChildListScreen>
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.15),
+                color: color.withValues(alpha: 0.15),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
             ],
-            border: Border.all(color: color.withOpacity(0.1), width: 1),
+            border: Border.all(color: color.withValues(alpha: 0.1), width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -5939,7 +5921,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     height: 24,
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Icon(icon, color: color, size: 14),
@@ -6142,7 +6124,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: const Color(0xFFF57C00).withOpacity(0.3),
+                          color: const Color(0xFFF57C00).withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -6164,7 +6146,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     Icons.calendar_today_rounded,
                     size: 16,
                     color: isSelected
-                        ? Colors.white.withOpacity(0.9)
+                        ? Colors.white.withValues(alpha: 0.9)
                         : (_themeService.isDarkMode
                               ? Colors.grey[400]
                               : Colors.grey[500]),
@@ -6405,7 +6387,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: _buildAccessControlCard(entry),
               ),
             )
-            .toList(),
+            ,
         if (_accessEntries.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -6583,7 +6565,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: _buildSuggestionCard(suggestion),
               ),
             )
-            .toList(),
+            ,
         if (_suggestions.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -6613,7 +6595,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: _getStatusColor(suggestion.status).withOpacity(0.3),
+          color: _getStatusColor(suggestion.status).withValues(alpha: 0.3),
           width: 2,
         ),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
@@ -6654,7 +6636,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       decoration: BoxDecoration(
                         color: _getStatusColor(
                           suggestion.status,
-                        ).withOpacity(0.1),
+                        ).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -6734,7 +6716,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       decoration: BoxDecoration(
                         color: _getCategoryColor(
                           suggestion.category,
-                        ).withOpacity(0.1),
+                        ).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -6755,7 +6737,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       decoration: BoxDecoration(
                         color: _getPriorityColor(
                           suggestion.priority,
-                        ).withOpacity(0.1),
+                        ).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -6959,7 +6941,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: _buildAccessLogCard(log),
               ),
             )
-            .toList(),
+            ,
         if (_accessLogs.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -6990,8 +6972,8 @@ class _ChildListScreenState extends State<ChildListScreen>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: log.accessType == AccessType.entry
-              ? Colors.green.withOpacity(0.3)
-              : Colors.orange.withOpacity(0.3),
+              ? Colors.green.withValues(alpha: 0.3)
+              : Colors.orange.withValues(alpha: 0.3),
           width: 2,
         ),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
@@ -7040,7 +7022,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                             (log.accessType == AccessType.entry
                                     ? Colors.green
                                     : Colors.orange)
-                                .withOpacity(0.1),
+                                .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -7222,7 +7204,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             shape: BoxShape.circle,
             border: Border.all(color: color, width: 2),
           ),
@@ -7375,7 +7357,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: _buildReservationCard(reservation),
               ),
             )
-            .toList(),
+            ,
         if (_reservations.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -7407,7 +7389,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         border: Border.all(
           color: _getReservationStatusColor(
             reservation.status,
-          ).withOpacity(0.3),
+          ).withValues(alpha: 0.3),
           width: 2,
         ),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
@@ -7448,7 +7430,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       decoration: BoxDecoration(
                         color: _getReservationStatusColor(
                           reservation.status,
-                        ).withOpacity(0.1),
+                        ).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -7823,7 +7805,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 child: _buildMessageCard(message),
               ),
             )
-            .toList(),
+            ,
         if (_studentMessages.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -7854,7 +7836,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: message.isUnread
-              ? AppColors.primary.withOpacity(0.3)
+              ? AppColors.primary.withValues(alpha: 0.3)
               : _themeService.isDarkMode
               ? Colors.grey[700]!
               : Colors.grey[200]!,
@@ -7951,8 +7933,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                       ),
                       decoration: BoxDecoration(
                         color: message.isUnread
-                            ? Colors.orange.withOpacity(0.1)
-                            : Colors.green.withOpacity(0.1),
+                            ? Colors.orange.withValues(alpha: 0.1)
+                            : Colors.green.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -8068,9 +8050,9 @@ class _ChildListScreenState extends State<ChildListScreen>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -8119,8 +8101,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: entry.isStatusOk
-                      ? Colors.green.withOpacity(0.1)
-                      : Colors.red.withOpacity(0.1),
+                      ? Colors.green.withValues(alpha: 0.1)
+                      : Colors.red.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -8156,13 +8138,13 @@ class _ChildListScreenState extends State<ChildListScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: entry.isStatusOk
-                      ? Colors.green.withOpacity(0.1)
-                      : Colors.red.withOpacity(0.1),
+                      ? Colors.green.withValues(alpha: 0.1)
+                      : Colors.red.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: entry.isStatusOk
-                        ? Colors.green.withOpacity(0.3)
-                        : Colors.red.withOpacity(0.3),
+                        ? Colors.green.withValues(alpha: 0.3)
+                        : Colors.red.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -8230,11 +8212,11 @@ class _ChildListScreenState extends State<ChildListScreen>
       margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isExpanded
-            ? color.withOpacity(isDarkMode ? 0.15 : 0.05)
+            ? color.withValues(alpha: isDarkMode ? 0.15 : 0.05)
             : (isDarkMode ? const Color(0xFF1E1E1E) : Colors.white),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isExpanded ? color.withOpacity(0.5) : Colors.transparent,
+          color: isExpanded ? color.withValues(alpha: 0.5) : Colors.transparent,
           width: isExpanded ? 1.5 : 1,
         ),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
@@ -8456,7 +8438,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     );
   }
 
-  Future<void> _loadTimetableData([StateSetter? setModalState]) async {
+  Future<void> _loadTimetableData() async {
     if (_isLoadingTimetable) return;
 
     final matricule = widget.child.matricule;
@@ -8530,7 +8512,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     );
     print('📋 Matricule: $matricule');
 
-    if (matricule == null || matricule.isEmpty) {
+    if (matricule.isEmpty) {
       print(
         '❌ Matricule non disponible pour l\'enfant: ${widget.child.fullName}',
       );
@@ -8598,7 +8580,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     print('🔄 Début du chargement des messages pour: ${widget.child.fullName}');
     print('📋 Matricule: $studentMatricule');
 
-    if (studentMatricule == null || studentMatricule.isEmpty) {
+    if (studentMatricule.isEmpty) {
       print(
         '❌ Matricule non disponible pour l\'enfant: ${widget.child.fullName}',
       );
@@ -8667,7 +8649,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     );
     print('📋 Matricule: $studentMatricule');
 
-    if (studentMatricule == null || studentMatricule.isEmpty) {
+    if (studentMatricule.isEmpty) {
       print(
         '❌ Matricule non disponible pour l\'enfant: ${widget.child.fullName}',
       );
@@ -8760,7 +8742,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     );
     print('📋 ID Enfant: $childId');
 
-    if (childId == null || childId.isEmpty) {
+    if (childId.isEmpty) {
       print('❌ ID enfant non disponible');
       return;
     }
@@ -8948,8 +8930,8 @@ class _ChildListScreenState extends State<ChildListScreen>
       if (mounted) {
         setState(() {
           _appreciation = bulletin!.appreciation;
-          _moyGeneral = bulletin!.moyenne;
-          _moyenneAnnuelleProjettee = bulletin!.moyenneAnnuelle;
+          _moyGeneral = bulletin.moyenne;
+          _moyenneAnnuelleProjettee = bulletin.moyenneAnnuelle;
           _isLoadingNotes = false;
         });
       }
@@ -9063,8 +9045,9 @@ class _ChildListScreenState extends State<ChildListScreen>
     final s = subject.toLowerCase();
     if (s.contains('math')) return Colors.blue;
     if (s.contains('fran')) return Colors.green;
-    if (s.contains('arab') || s.contains('aqidah') || s.contains('fiq'))
+    if (s.contains('arab') || s.contains('aqidah') || s.contains('fiq')) {
       return Colors.brown;
+    }
     if (s.contains('histoir')) return Colors.orange;
     if (s.contains('phys') || s.contains('chim')) return Colors.purple;
     if (s.contains('angl')) return Colors.indigo;
@@ -9081,13 +9064,15 @@ class _ChildListScreenState extends State<ChildListScreen>
     if (s.contains('math')) return Icons.calculate_rounded;
     if (s.contains('fran')) return Icons.menu_book_rounded;
     if (s.contains('arab')) return Icons.translate_rounded;
-    if (s.contains('aqidah') || s.contains('fiq'))
+    if (s.contains('aqidah') || s.contains('fiq')) {
       return Icons.menu_book_rounded;
+    }
     if (s.contains('histoir')) return Icons.public_rounded;
     if (s.contains('phys') || s.contains('chim')) return Icons.science_rounded;
     if (s.contains('angl')) return Icons.language_rounded;
-    if (s.contains('sport') || s.contains('eps'))
+    if (s.contains('sport') || s.contains('eps')) {
       return Icons.sports_soccer_rounded;
+    }
     if (s.contains('mus')) return Icons.music_note_rounded;
     if (s.contains('art')) return Icons.palette_rounded;
     if (s.contains('svt')) return Icons.biotech_rounded;
@@ -9164,14 +9149,14 @@ class _ChildListScreenState extends State<ChildListScreen>
       decoration: BoxDecoration(
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.15), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 24),
@@ -9206,7 +9191,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -9225,7 +9210,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -9300,48 +9285,17 @@ class _ChildListScreenState extends State<ChildListScreen>
     required String ecoleCode,
     required String matricule,
     String? fallbackSchoolId,
-  }) async {
-    final candidates = await _consultationApi.getCandidateEtablissementsForCode(ecoleCode);
-    print('📋 Établissement(s) candidat(s) pour ce code: ${candidates.length}');
-
-    if (candidates.length > 1) {
-      print('🔎 Plusieurs candidats : vérification complète (getEcolesEtClassesPourMatricule)');
-      // Chaque appel getAnnees/getClasses sous-jacent logue déjà sa propre
-      // URL et la réponse brute de l'API (voir ConsultationApiService._getWithRetry).
-      return _consultationApi.getEcolesEtClassesPourMatricule(ecoleCode, matricule);
-    }
-
-    final schoolId = fallbackSchoolId ?? _consultationSchoolId ?? _persistedSchoolId;
-    if (schoolId == null) {
-      print('⚠️ Abandon: schoolId pas encore résolu');
-      return [];
-    }
-    print('🔎 Un seul candidat (schoolId: $schoolId) : vérification des classes uniquement');
-    final annees = await _consultationApi.getAnnees(schoolId);
-    if (annees.isEmpty) {
-      print('⚠️ Abandon: aucune année scolaire disponible');
-      return [];
-    }
-    final annee = annees.firstWhere((a) => a.courante, orElse: () => annees.first);
-    final classes = await _consultationApi.getClasses(
-      schoolId,
-      matricule,
-      anneeRef: annee.ref,
-      showNotification: false,
+  }) {
+    // Logique de résolution extraite et testée séparément, voir
+    // `lib/services/ecole_classe_resolver.dart` et
+    // `test/services/ecole_classe_resolver_test.dart`.
+    return _ecoleClasseResolver.fetchOptions(
+      ecoleCode: ecoleCode,
+      matricule: matricule,
+      fallbackSchoolId: fallbackSchoolId,
+      persistedSchoolId: _consultationSchoolId ?? _persistedSchoolId,
+      fallbackEstablishmentName: widget.child.establishment,
     );
-    if (classes.isEmpty) {
-      print('⚠️ Abandon: aucune classe trouvée pour ce matricule');
-      return [];
-    }
-    final ecole = candidates.isNotEmpty
-        ? candidates.first
-        : EtablissementConsultation(
-            schoolId: schoolId,
-            code: '',
-            nom: widget.child.establishment,
-            archive: false,
-          );
-    return [EcoleAvecClasses(ecole: ecole, annee: annee, classes: classes)];
   }
 
   /// Calcule, en arrière-plan, si l'élève a réellement plus d'un couple
@@ -9372,7 +9326,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         matricule: matricule,
       );
 
-      final totalCombos = options.fold<int>(0, (sum, o) => sum + o.classes.length);
+      final totalCombos = EcoleClasseResolver.countCombinations(options);
       print('📊 Résultat: ${options.length} établissement(s) réel(s), $totalCombos couple(s) école/classe au total');
       for (final o in options) {
         for (final c in o.classes) {
@@ -9511,7 +9465,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       }
     }
 
-    final totalCombos = options.fold<int>(0, (sum, o) => sum + o.classes.length);
+    final totalCombos = EcoleClasseResolver.countCombinations(options);
     if (mounted) {
       setState(() {
         _ecoleClasseOptions = options;
@@ -9934,8 +9888,9 @@ class _ChildListScreenState extends State<ChildListScreen>
   }
 
   Widget _buildBulletinsFiltersSection(StateSetter setModalState) {
-    if (_bulletinsSchoolYears.isEmpty && !_isLoadingBulletinsYears)
+    if (_bulletinsSchoolYears.isEmpty && !_isLoadingBulletinsYears) {
       return const SizedBox.shrink();
+    }
 
     String currentYearLabel = 'Année scolaire';
     final selectedIdx = _bulletinsAnnees.indexWhere(
@@ -10195,7 +10150,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: isExpanded
-            ? Border.all(color: color.withOpacity(0.15), width: 1)
+            ? Border.all(color: color.withValues(alpha: 0.15), width: 1)
             : null,
         boxShadow: AppDimensions.getSettingsCardShadow(context),
       ),
@@ -10217,7 +10172,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(icon, color: color, size: 24),
@@ -10256,7 +10211,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: color.withOpacity(0.1),
+                                    color: color.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -10375,9 +10330,9 @@ class _ChildListScreenState extends State<ChildListScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
+          color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: color.withOpacity(0.15), width: 1),
+          border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -10783,7 +10738,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       decoration: BoxDecoration(
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -10799,7 +10754,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(_difficulteNiveauIcon(d), color: color, size: 22),
@@ -10833,7 +10788,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -10914,7 +10869,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1565C0).withOpacity(0.1),
+              color: const Color(0xFF1565C0).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -11019,8 +10974,8 @@ class _ChildListScreenState extends State<ChildListScreen>
         boxShadow: [
           BoxShadow(
             color: isDarkMode
-                ? Colors.black.withOpacity(0.3)
-                : Colors.grey.withOpacity(0.05),
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.grey.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -11033,7 +10988,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.1),
+              color: Colors.green.withValues(alpha: 0.1),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -11110,7 +11065,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.1),
+              color: statusColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -11131,10 +11086,10 @@ class _ChildListScreenState extends State<ChildListScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.3),
+                  color: AppColors.primary.withValues(alpha: 0.3),
                   width: 0.5,
                 ),
               ),
@@ -11154,7 +11109,7 @@ class _ChildListScreenState extends State<ChildListScreen>
     return Container(
       width: 1,
       height: 36,
-      color: AppColors.screenDividerThemed(context).withOpacity(0.5),
+      color: AppColors.screenDividerThemed(context).withValues(alpha: 0.5),
     );
   }
 
@@ -11239,7 +11194,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         color: AppColors.screenCardThemed(context),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.screenDividerThemed(context).withOpacity(0.5),
+          color: AppColors.screenDividerThemed(context).withValues(alpha: 0.5),
           width: 1,
         ),
         boxShadow: AppDimensions.getBottomSheetShadow(context),
@@ -11451,7 +11406,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       print(
         '📦 Chargement des commandes pour le téléphone: ${currentUser!.phone}',
       );
-      final orders = await OrderService().getUserOrders(currentUser!.phone);
+      final orders = await OrderService().getUserOrders(currentUser.phone);
 
       // Mettre à jour la variable locale pour d'autres utilisations
       if (mounted) {
@@ -11572,14 +11527,14 @@ class _ChildListScreenState extends State<ChildListScreen>
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isExpanded ? statusColor.withOpacity(0.4) : Colors.transparent,
+          color: isExpanded ? statusColor.withValues(alpha: 0.4) : Colors.transparent,
           width: isExpanded ? 1.5 : 1,
         ),
         boxShadow: [
           BoxShadow(
             color: isDarkMode
-                ? Colors.black.withOpacity(0.2)
-                : statusColor.withOpacity(0.04),
+                ? Colors.black.withValues(alpha: 0.2)
+                : statusColor.withValues(alpha: 0.04),
             blurRadius: isExpanded ? 12 : 6,
             offset: const Offset(0, 3),
           ),
@@ -11605,7 +11560,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
+                        color: statusColor.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(statusIcon, color: statusColor, size: 20),
@@ -11654,7 +11609,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.1),
+                            color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -11789,7 +11744,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                           ),
                                         ),
                                       )
-                                      .toList(),
+                                      ,
                                 ],
                               ),
                             ),
@@ -11926,7 +11881,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       decoration: BoxDecoration(
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.15), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
       ),
       child: Column(
@@ -11937,7 +11892,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: color, size: 24),
@@ -11974,7 +11929,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -12280,8 +12235,8 @@ class _ChildListScreenState extends State<ChildListScreen>
         boxShadow: [
           BoxShadow(
             color: isDarkMode
-                ? Colors.black.withOpacity(0.3)
-                : Colors.black.withOpacity(0.05),
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -12301,7 +12256,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _homeworkColor.withOpacity(0.1),
+                      color: _homeworkColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -12341,7 +12296,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _homeworkColor.withOpacity(0.1),
+                        color: _homeworkColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -12440,7 +12395,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       decoration: BoxDecoration(
         color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: _homeworkColor.withOpacity(0.2)),
+        border: Border.all(color: _homeworkColor.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -12484,7 +12439,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     label: const Text('Consulter', style: TextStyle(fontSize: 13)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _homeworkColor,
-                      side: BorderSide(color: _homeworkColor.withOpacity(0.5)),
+                      side: BorderSide(color: _homeworkColor.withValues(alpha: 0.5)),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                     ),
                   ),
@@ -12634,8 +12589,8 @@ class _ChildListScreenState extends State<ChildListScreen>
         boxShadow: [
           BoxShadow(
             color: isDarkMode
-                ? Colors.black.withOpacity(0.3)
-                : Colors.black.withOpacity(0.05),
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -12650,7 +12605,7 @@ class _ChildListScreenState extends State<ChildListScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: _devoirsSurveillesColor.withOpacity(0.1),
+                  color: _devoirsSurveillesColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -12688,7 +12643,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _devoirsSurveillesColor.withOpacity(0.1),
+                    color: _devoirsSurveillesColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -12707,7 +12662,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: statutColor.withOpacity(0.1),
+                color: statutColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -12840,8 +12795,8 @@ class _ChildListScreenState extends State<ChildListScreen>
         boxShadow: [
           BoxShadow(
             color: isDarkMode
-                ? Colors.black.withOpacity(0.3)
-                : Colors.black.withOpacity(0.05),
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -12872,9 +12827,9 @@ class _ChildListScreenState extends State<ChildListScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: color.withOpacity(0.3)),
+                        border: Border.all(color: color.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         '${progression.taux.toStringAsFixed(0)}%',
@@ -12901,7 +12856,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   child: LinearProgressIndicator(
                     value: (progression.taux / 100).clamp(0.0, 1.0),
                     minHeight: 6,
-                    backgroundColor: color.withOpacity(0.1),
+                    backgroundColor: color.withValues(alpha: 0.1),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -13082,7 +13037,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 elevation: 2,
-                shadowColor: const Color(0xFF1565C0).withOpacity(0.3),
+                shadowColor: const Color(0xFF1565C0).withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -13114,7 +13069,7 @@ class _ChildListScreenState extends State<ChildListScreen>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.2 : 0.04),
+            color: Colors.black.withValues(alpha: isDarkMode ? 0.2 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -13176,7 +13131,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                                     : _statistiquesPresence!.tauxPresence >= 90
                                     ? const Color(0xFFF59E0B)
                                     : const Color(0xFFEF4444))
-                                .withOpacity(0.15),
+                                .withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -13307,7 +13262,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(30),
           ),
           child: Center(
@@ -13618,7 +13573,7 @@ class _ChildListScreenState extends State<ChildListScreen>
 
       if (statistiques != null) {
         print(
-          '✅ Statistiques présence: ${statistiques!.tauxPresence}% présence, ${statistiques!.totalAbsent} absences',
+          '✅ Statistiques présence: ${statistiques.tauxPresence}% présence, ${statistiques.totalAbsent} absences',
         );
       }
     } catch (e) {
@@ -13640,10 +13595,12 @@ class _ChildListScreenState extends State<ChildListScreen>
       // Filtre par type
       if (_filterType != null) {
         final isPresent = (entry.presence ?? 0) == 1;
-        if (_filterType == 0 && isPresent)
+        if (_filterType == 0 && isPresent) {
           return false; // Filtre absent seulement
-        if (_filterType == 1 && !isPresent)
+        }
+        if (_filterType == 1 && !isPresent) {
           return false; // Filtre présent seulement
+        }
       }
 
       // Filtre par date
@@ -13967,7 +13924,7 @@ class _ChildListScreenState extends State<ChildListScreen>
       decoration: BoxDecoration(
         color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -13983,7 +13940,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -14023,7 +13980,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: _conduiteColor.withOpacity(0.1),
+                                  color: _conduiteColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -14267,7 +14224,7 @@ class _ChildListScreenState extends State<ChildListScreen>
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(30),
           ),
           child: Center(
@@ -14303,12 +14260,12 @@ class _ChildListScreenState extends State<ChildListScreen>
                   gradient: LinearGradient(
                     colors: echeance.hasUnpaidFees
                         ? [
-                            Colors.red.withOpacity(0.2),
-                            Colors.red.withOpacity(0.1),
+                            Colors.red.withValues(alpha: 0.2),
+                            Colors.red.withValues(alpha: 0.1),
                           ]
                         : [
-                            Colors.green.withOpacity(0.2),
-                            Colors.green.withOpacity(0.1),
+                            Colors.green.withValues(alpha: 0.2),
+                            Colors.green.withValues(alpha: 0.1),
                           ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -14343,8 +14300,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.red.withOpacity(0.9),
-                        Colors.red.withOpacity(0.7),
+                        Colors.red.withValues(alpha: 0.9),
+                        Colors.red.withValues(alpha: 0.7),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -14352,7 +14309,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.red.withOpacity(0.3),
+                        color: Colors.red.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -14383,19 +14340,19 @@ class _ChildListScreenState extends State<ChildListScreen>
               colors: echeance.hasUnpaidFees
                   ? [
                       isDark
-                          ? Colors.red.withOpacity(0.15)
-                          : Colors.red.withOpacity(0.08),
+                          ? Colors.red.withValues(alpha: 0.15)
+                          : Colors.red.withValues(alpha: 0.08),
                       isDark
-                          ? Colors.red.withOpacity(0.05)
-                          : Colors.red.withOpacity(0.02),
+                          ? Colors.red.withValues(alpha: 0.05)
+                          : Colors.red.withValues(alpha: 0.02),
                     ]
                   : [
                       isDark
-                          ? Colors.green.withOpacity(0.15)
-                          : Colors.green.withOpacity(0.08),
+                          ? Colors.green.withValues(alpha: 0.15)
+                          : Colors.green.withValues(alpha: 0.08),
                       isDark
-                          ? Colors.green.withOpacity(0.05)
-                          : Colors.green.withOpacity(0.02),
+                          ? Colors.green.withValues(alpha: 0.05)
+                          : Colors.green.withValues(alpha: 0.02),
                     ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -14404,17 +14361,17 @@ class _ChildListScreenState extends State<ChildListScreen>
             border: Border.all(
               color: echeance.hasUnpaidFees
                   ? (isDark
-                        ? Colors.red.withOpacity(0.4)
-                        : Colors.red.withOpacity(0.2))
+                        ? Colors.red.withValues(alpha: 0.4)
+                        : Colors.red.withValues(alpha: 0.2))
                   : (isDark
-                        ? Colors.green.withOpacity(0.4)
-                        : Colors.green.withOpacity(0.2)),
+                        ? Colors.green.withValues(alpha: 0.4)
+                        : Colors.green.withValues(alpha: 0.2)),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
                 color: (echeance.hasUnpaidFees ? Colors.red : Colors.green)
-                    .withOpacity(0.1),
+                    .withValues(alpha: 0.1),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -14430,7 +14387,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     decoration: BoxDecoration(
                       color:
                           (echeance.hasUnpaidFees ? Colors.red : Colors.green)
-                              .withOpacity(0.15),
+                              .withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -14492,15 +14449,15 @@ class _ChildListScreenState extends State<ChildListScreen>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF1976D2).withOpacity(0.1),
-                                const Color(0xFF42A5F5).withOpacity(0.05),
+                                const Color(0xFF1976D2).withValues(alpha: 0.1),
+                                const Color(0xFF42A5F5).withValues(alpha: 0.05),
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: const Color(0xFF1976D2).withOpacity(0.3),
+                              color: const Color(0xFF1976D2).withValues(alpha: 0.3),
                               width: 1,
                             ),
                           ),
@@ -14591,8 +14548,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF1976D2).withOpacity(0.2),
-                      const Color(0xFF42A5F5).withOpacity(0.1),
+                      const Color(0xFF1976D2).withValues(alpha: 0.2),
+                      const Color(0xFF42A5F5).withValues(alpha: 0.1),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -14625,8 +14582,8 @@ class _ChildListScreenState extends State<ChildListScreen>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF1976D2).withOpacity(0.9),
-                        const Color(0xFF42A5F5).withOpacity(0.7),
+                        const Color(0xFF1976D2).withValues(alpha: 0.9),
+                        const Color(0xFF42A5F5).withValues(alpha: 0.7),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -14634,7 +14591,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF1976D2).withOpacity(0.3),
+                        color: const Color(0xFF1976D2).withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -14675,7 +14632,7 @@ class _ChildListScreenState extends State<ChildListScreen>
 
   LinearGradient _getGradientForColor(Color baseColor) {
     return LinearGradient(
-      colors: [baseColor.withOpacity(0.8), baseColor],
+      colors: [baseColor.withValues(alpha: 0.8), baseColor],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
@@ -14693,14 +14650,14 @@ class _ChildListScreenState extends State<ChildListScreen>
   }) {
     final isDark = _themeService.isDarkMode;
     // Couleurs subtiles basées sur la couleur de la carte
-    final bgColor = isDark ? color.withOpacity(0.12) : color.withOpacity(0.07);
-    final borderColor = color.withOpacity(isDark ? 0.25 : 0.18);
-    final iconBg = color.withOpacity(isDark ? 0.25 : 0.15);
+    final bgColor = isDark ? color.withValues(alpha: 0.12) : color.withValues(alpha: 0.07);
+    final borderColor = color.withValues(alpha: isDark ? 0.25 : 0.18);
+    final iconBg = color.withValues(alpha: isDark ? 0.25 : 0.15);
     final valueColor = isDark
-        ? Colors.white.withOpacity(0.92)
+        ? Colors.white.withValues(alpha: 0.92)
         : const Color(0xFF1A1A2E);
     final titleColor = isDark
-        ? Colors.white.withOpacity(0.5)
+        ? Colors.white.withValues(alpha: 0.5)
         : const Color(0xFF6B7280);
 
     return Material(
@@ -14716,7 +14673,7 @@ class _ChildListScreenState extends State<ChildListScreen>
             border: Border.all(color: borderColor, width: 1.2),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.06),
+                color: color.withValues(alpha: 0.06),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
@@ -14744,7 +14701,7 @@ class _ChildListScreenState extends State<ChildListScreen>
                   height: 14,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 )
@@ -14800,9 +14757,8 @@ class _ExtraScolaireSheetContent extends StatefulWidget {
     required this.childName,
     required this.textSizeService,
     this.imagePath,
-    this.imageBackgroundColor,
     this.imageBorderRadius,
-  });
+  }) : imageBackgroundColor = null;
 
   @override
   State<_ExtraScolaireSheetContent> createState() =>
@@ -14922,7 +14878,7 @@ class _ExtraScolaireSheetContentState
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(widget.isDark ? 0.4 : 0.08),
+            color: Colors.black.withValues(alpha: widget.isDark ? 0.4 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, -8),
           ),
@@ -15020,7 +14976,7 @@ class _ExtraScolaireSheetContentState
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? color.withOpacity(widget.isDark ? 0.25 : 0.12)
+                      ? color.withValues(alpha: widget.isDark ? 0.25 : 0.12)
                       : widget.isDark
                       ? Colors.grey[900]
                       : Colors.grey[100],
@@ -15122,8 +15078,8 @@ class _ExtraScolaireSheetContentState
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(
-                        widget.isDark ? 0.2 : 0.1,
+                      color: Colors.green.withValues(
+                        alpha: widget.isDark ? 0.2 : 0.1,
                       ),
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -15447,7 +15403,7 @@ class _ExtraScolaireSheetContentState
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: serviceColor.withOpacity(0.2),
+                  color: serviceColor.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                   border: Border.all(color: serviceColor, width: 2),
                 ),
@@ -15466,7 +15422,7 @@ class _ExtraScolaireSheetContentState
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: serviceColor.withOpacity(0.3),
+                    color: serviceColor.withValues(alpha: 0.3),
                   ),
                 ),
             ],
@@ -15490,8 +15446,8 @@ class _ExtraScolaireSheetContentState
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(
-                        widget.isDark ? 0.1 : 0.02,
+                      color: Colors.black.withValues(
+                        alpha: widget.isDark ? 0.1 : 0.02,
                       ),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
@@ -15524,7 +15480,7 @@ class _ExtraScolaireSheetContentState
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: serviceColor.withOpacity(0.1),
+                              color: serviceColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
@@ -15734,13 +15690,13 @@ class _PulseAnimatedButtonState extends State<_PulseAnimatedButton>
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.white.withOpacity(_glowAnim.value + 0.1),
+                    color: Colors.white.withValues(alpha: _glowAnim.value + 0.1),
                     blurRadius: 16,
                     spreadRadius: 2,
                     offset: Offset.zero,
                   ),
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
+                    color: Colors.black.withValues(alpha: 0.10),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -15801,7 +15757,7 @@ class _OrderCardCancelButtonState extends State<_OrderCardCancelButton> {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF0F0),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.red.withOpacity(0.2), width: 1.5),
+          border: Border.all(color: Colors.red.withValues(alpha: 0.2), width: 1.5),
         ),
         child: Center(
           child: _isLoading
@@ -15889,8 +15845,8 @@ class _OrderCardCancelButtonState extends State<_OrderCardCancelButton> {
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Colors.red[500]!.withOpacity(
-                                  isDark ? 0.15 : 0.05,
+                              ? Colors.red[500]!.withValues(
+                                  alpha: isDark ? 0.15 : 0.05,
                                 )
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
@@ -15948,7 +15904,7 @@ class _OrderCardCancelButtonState extends State<_OrderCardCancelButton> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                     if (selectedReason ==
                         "Autre raison (saisir ci-dessous)") ...[
                       const SizedBox(height: 12),

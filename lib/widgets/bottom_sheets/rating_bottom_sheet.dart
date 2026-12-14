@@ -19,7 +19,7 @@ class RatingBottomSheet extends StatefulWidget {
   final bool popOnSuccess;
 
   const RatingBottomSheet({
-    Key? key,
+    super.key,
     required this.schoolId,
     required this.schoolName,
     required this.schoolColor,
@@ -29,7 +29,7 @@ class RatingBottomSheet extends StatefulWidget {
     this.imageBackgroundColor,
     this.imageBorderRadius,
     this.popOnSuccess = false,
-  }) : super(key: key);
+  });
 
   @override
   State<RatingBottomSheet> createState() => _RatingBottomSheetState();
@@ -196,7 +196,7 @@ class _RatingBottomSheetState extends State<RatingBottomSheet> {
             height: 32,
             margin: const EdgeInsets.only(right: 8, bottom: 2),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.school_outlined, size: 16, color: color),
@@ -217,7 +217,7 @@ class _RatingBottomSheetState extends State<RatingBottomSheet> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
+                    color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -401,7 +401,7 @@ class _RatingBottomSheetState extends State<RatingBottomSheet> {
                     borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0288D1).withOpacity(0.3),
+                        color: const Color(0xFF0288D1).withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),

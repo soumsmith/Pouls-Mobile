@@ -41,20 +41,27 @@ class EcoleApiService {
     // Ajout des filtres s'ils sont fournis
     if (pays != null && pays.isNotEmpty) queryParams['pays'] = pays;
     if (ville != null && ville.isNotEmpty) queryParams['ville'] = ville;
-    if (quartier != null && quartier.isNotEmpty)
+    if (quartier != null && quartier.isNotEmpty) {
       queryParams['quartier'] = quartier;
-    if (nomEtablissement != null && nomEtablissement.isNotEmpty)
+    }
+    if (nomEtablissement != null && nomEtablissement.isNotEmpty) {
       queryParams['nomEtablissement'] = nomEtablissement;
-    if (categorie != null && categorie.isNotEmpty)
+    }
+    if (categorie != null && categorie.isNotEmpty) {
       queryParams['categorie'] = categorie;
-    if (codepays != null && codepays.isNotEmpty)
+    }
+    if (codepays != null && codepays.isNotEmpty) {
       queryParams['codepays'] = codepays;
-    if (statut != null && statut.isNotEmpty)
+    }
+    if (statut != null && statut.isNotEmpty) {
       queryParams['statut'] = statut;
-    if (ordreEnseignement != null && ordreEnseignement.isNotEmpty)
+    }
+    if (ordreEnseignement != null && ordreEnseignement.isNotEmpty) {
       queryParams['ordre_enseignement'] = ordreEnseignement;
-    if (programmesEnseignement != null && programmesEnseignement.isNotEmpty)
+    }
+    if (programmesEnseignement != null && programmesEnseignement.isNotEmpty) {
       queryParams['programmes_enseignement'] = programmesEnseignement;
+    }
     if (latitude != null) queryParams['latitude'] = latitude.toString();
     if (longitude != null) queryParams['longitude'] = longitude.toString();
     if (rayon != null) queryParams['rayon'] = rayon.toString();

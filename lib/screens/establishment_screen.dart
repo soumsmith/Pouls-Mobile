@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:parents_responsable/widgets/section_header_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../widgets/components/section_row.dart';
 import '../widgets/components/bottom_spacer.dart';
 import '../widgets/components/custom_error_state.dart';
@@ -12,7 +12,6 @@ import '../config/app_dimensions.dart';
 import '../services/text_size_service.dart';
 import '../services/ecole_api_service.dart';
 import '../services/recommendation_service.dart';
-import '../services/integration_service.dart';
 import '../services/video_service.dart';
 import '../models/ecole.dart';
 import '../models/video.dart';
@@ -20,8 +19,6 @@ import '../models/coulisse_excellence.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/see_more_card.dart';
-import '../config/app_typography.dart';
-import '../utils/image_helper.dart';
 import '../widgets/custom_loader.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import '../widgets/search_bar_widget.dart';
@@ -30,15 +27,11 @@ import '../services/pays_service.dart';
 import '../services/configuration_ecole_service.dart';
 import '../widgets/searchable_dropdown.dart';
 import '../widgets/image_menu_card_external_title.dart';
-import '../widgets/image_menu_card.dart';
-import '../widgets/app_loader.dart';
 import '../widgets/recommendation_bottom_sheet.dart';
 import 'nearby_schools_map_screen.dart';
 import 'all_events_screen.dart';
 import 'coulisse_video_feed_screen.dart';
-import 'establishment_detail_screen.dart';
 import '../widgets/bottom_sheets/integration_bottom_sheet.dart';
-import '../widgets/bottom_sheets/rating_bottom_sheet.dart';
 import '../widgets/bottom_fade_gradient.dart';
 import '../utils/notification_helper.dart';
 import '../widgets/skeleton_box.dart';
@@ -144,7 +137,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
   bool _isLoadingMore = false;
   bool _hasMoreEcoles = true;
   int _currentPage = 1;
-  int _ecolesPerPage = 50;
+  final int _ecolesPerPage = 50;
   String? _error;
 
   // ── Paramètres de recherche dynamique ──────────────────────────────
@@ -1073,7 +1066,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
         child: SectionRow(
           title: 'Nos établissements',
           seeMoreText: 'Écoles à proximité',
-          seeMoreBackgroundColor: AppColors.screenOrange.withOpacity(0.1),
+          seeMoreBackgroundColor: AppColors.screenOrange.withValues(alpha: 0.1),
           seeMoreTextColor: AppColors.screenOrange,
           onSeeMore: () {
             Navigator.of(context).push(
@@ -1164,7 +1157,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.screenOrange.withOpacity(0.3),
+                          color: AppColors.screenOrange.withValues(alpha: 0.3),
                           blurRadius: 6,
                           offset: const Offset(0, 3),
                         ),
@@ -1207,10 +1200,10 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
               if (i == items.length && _hasMoreEcoles) {
                 return SeeMoreCard(
                   cardColor: AppColors.screenCardThemed(context),
-                  borderColor: AppColors.screenOrange.withOpacity(0.3),
+                  borderColor: AppColors.screenOrange.withValues(alpha: 0.3),
                   iconColor: AppColors.screenOrange,
                   textColor: AppColors.screenOrange,
-                  subtitleColor: AppColors.screenOrange.withOpacity(0.5),
+                  subtitleColor: AppColors.screenOrange.withValues(alpha: 0.5),
                   title: _isLoadingMore ? 'Chargement...' : 'Voir plus',
                   subtitle: _isLoadingMore ? '' : 'établissements',
                   onTap: _isLoadingMore ? () {} : _loadMoreEcoles,
@@ -1387,7 +1380,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
       centerTitle: true,
       color: color,
       backgroundColor: isDark
-          ? backgroundColor.withOpacity(0.15)
+          ? backgroundColor.withValues(alpha: 0.15)
           : backgroundColor,
       textColor: isDark ? Colors.white : textColor,
       enableInnerBorder: false,
@@ -1545,9 +1538,9 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: actionColor.withOpacity(0.1),
+            color: actionColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: actionColor.withOpacity(0.3)),
+            border: Border.all(color: actionColor.withValues(alpha: 0.3)),
           ),
           child: Column(
             children: [
@@ -1612,7 +1605,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: actionColor.withOpacity(0.1),
+                    color: actionColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
@@ -1727,7 +1720,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: imageAsset != null
@@ -1759,7 +1752,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
         context: context,
         imagePath:
             def.imagePath ?? 'assets/images/icons/demande_integration.png',
-        imageBackgroundColor: def.color.withOpacity(0.1),
+        imageBackgroundColor: def.color.withValues(alpha: 0.1),
         imageBorderRadius: AppDimensions.getImageBorderRadius(context),
         onSuccess: (demandeUid) {},
         onError: (error) {},
@@ -1794,7 +1787,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
         builder: (context) => RecommendationBottomSheet(
           accentColor: def.color,
           imagePath: def.imagePath,
-          imageBackgroundColor: def.color.withOpacity(0.1),
+          imageBackgroundColor: def.color.withValues(alpha: 0.1),
           imageBorderRadius: AppDimensions.getImageBorderRadius(context),
           recommenderNameController: _recommenderNameController,
           etablissementController: _etablissementController,
@@ -1902,7 +1895,7 @@ class _EstablishmentScreenState extends State<EstablishmentScreen>
                         width: 46,
                         height: 46,
                         decoration: BoxDecoration(
-                          color: def.color.withOpacity(0.12),
+                          color: def.color.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(def.icon, color: def.color, size: 22),
@@ -1990,7 +1983,7 @@ class _EventsBannerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.screenOrange.withOpacity(0.25),
+              color: AppColors.screenOrange.withValues(alpha: 0.25),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -2022,7 +2015,7 @@ class _EventsBannerCard extends StatelessWidget {
                   height: 120,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.10),
+                    color: Colors.white.withValues(alpha: 0.10),
                   ),
                 ),
               ),
@@ -2034,7 +2027,7 @@ class _EventsBannerCard extends StatelessWidget {
                   height: 90,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.07),
+                    color: Colors.white.withValues(alpha: 0.07),
                   ),
                 ),
               ),
@@ -2046,7 +2039,7 @@ class _EventsBannerCard extends StatelessWidget {
                   height: 80,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.06),
+                    color: Colors.white.withValues(alpha: 0.06),
                   ),
                 ),
               ),
@@ -2062,9 +2055,9 @@ class _EventsBannerCard extends StatelessWidget {
                       height: 56,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.22),
+                        color: Colors.white.withValues(alpha: 0.22),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.35),
+                          color: Colors.white.withValues(alpha: 0.35),
                           width: 1.5,
                         ),
                       ),
@@ -2108,7 +2101,7 @@ class _EventsBannerCard extends StatelessWidget {
                       height: 36,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.20),
+                        color: Colors.white.withValues(alpha: 0.20),
                       ),
                       child: const Icon(
                         Icons.arrow_forward_rounded,
@@ -2241,7 +2234,7 @@ class _FeaturedSchoolsSliderState extends State<_FeaturedSchoolsSlider> {
                                 109,
                                 109,
                                 109,
-                              ).withOpacity(0.3),
+                              ).withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     );
@@ -2391,7 +2384,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.8),
+                        color: Colors.black.withValues(alpha: 0.8),
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white24),
                       ),
@@ -2508,7 +2501,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.8),
+                      color: Colors.black.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white24),
                     ),
@@ -2592,7 +2585,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.8),
+                      color: Colors.black.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white24),
                     ),
@@ -2660,10 +2653,10 @@ class _FeaturedSchoolCard extends StatelessWidget {
               builder: (context) {
                 final thumb = _getYouTubeThumbnailUrl(school['video']!);
                 return thumb != null
-                    ? Image.network(
-                        thumb,
+                    ? CachedNetworkImage(
+                        imageUrl: thumb,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
+                        errorWidget: (_, _, _) =>
                             _colorBackground(typeColor),
                       )
                     : _colorBackground(typeColor);
@@ -2674,8 +2667,8 @@ class _FeaturedSchoolCard extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.black.withOpacity(0.4),
-                    Colors.black.withOpacity(0.1),
+                    Colors.black.withValues(alpha: 0.4),
+                    Colors.black.withValues(alpha: 0.1),
                   ],
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
@@ -2688,7 +2681,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.65),
+                  color: Colors.black.withValues(alpha: 0.65),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),
@@ -2739,7 +2732,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
             Image.asset(
               school['image']!,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _colorBackground(typeColor),
+              errorBuilder: (_, _, _) => _colorBackground(typeColor),
             ),
           ] else
             _colorBackground(typeColor),
@@ -2750,8 +2743,8 @@ class _FeaturedSchoolCard extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.black.withOpacity(0.6),
-                    Colors.black.withOpacity(0.3),
+                    Colors.black.withValues(alpha: 0.6),
+                    Colors.black.withValues(alpha: 0.3),
                     Colors.transparent,
                   ],
                   begin: Alignment.bottomCenter,
@@ -2769,9 +2762,9 @@ class _FeaturedSchoolCard extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.25),
+                      color: Colors.white.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withOpacity(0.3)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       school['type'] ?? 'Primaire',
@@ -2884,7 +2877,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [color.withOpacity(0.9), color.withOpacity(0.7)],
+          colors: [color.withValues(alpha: 0.9), color.withValues(alpha: 0.7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -2895,7 +2888,7 @@ class _FeaturedSchoolCard extends StatelessWidget {
 
 // ─── Skeleton Loader pour le Slider ───────────────────────────────────────────
 class _SliderSkeleton extends StatelessWidget {
-  const _SliderSkeleton({super.key});
+  const _SliderSkeleton();
 
   @override
   Widget build(BuildContext context) {
@@ -2910,7 +2903,7 @@ class _SliderSkeleton extends StatelessWidget {
 class _EstablishmentGridSkeleton extends StatelessWidget {
   final int itemCount;
 
-  const _EstablishmentGridSkeleton({super.key, this.itemCount = 16});
+  const _EstablishmentGridSkeleton() : itemCount = 16;
 
   @override
   Widget build(BuildContext context) {

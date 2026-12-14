@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../custom_loader.dart';
-import '../bottom_fade_gradient.dart';
 import 'reusable_bottom_sheet.dart';
 import '../components/bottom_spacer.dart';
 import '../../models/student_scolarite.dart';
@@ -21,7 +20,7 @@ class ScolariteBottomSheet extends StatefulWidget {
   final String? title;
   final String? description;
   const ScolariteBottomSheet({
-    Key? key,
+    super.key,
     required this.childName,
     required this.childMatricule,
     required this.scolariteEntries,
@@ -31,7 +30,7 @@ class ScolariteBottomSheet extends StatefulWidget {
     this.onClose,
     this.title,
     this.description,
-  }) : super(key: key);
+  });
 
   @override
   State<ScolariteBottomSheet> createState() => _ScolariteBottomSheetState();
@@ -204,7 +203,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                            color: Colors.red.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -227,7 +226,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
                           (_themeService.isDarkMode
                                   ? Colors.grey[600]
                                   : Colors.grey[300])!
-                              .withOpacity(0.3),
+                              .withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: FractionallySizedBox(
@@ -257,7 +256,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
                 child: _buildScolariteEntryCard(entry),
               ),
             )
-            .toList(),
+            ,
         const BottomSpacer(),
       ],
     );
@@ -267,7 +266,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -308,7 +307,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isOverdue
-              ? Colors.red.withOpacity(0.3)
+              ? Colors.red.withValues(alpha: 0.3)
               : (isDarkMode
                   ? Colors.grey[700]!
                   : Colors.grey[200]!),
@@ -351,7 +350,7 @@ class _ScolariteBottomSheetState extends State<ScolariteBottomSheet> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
+                    color: Colors.red.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(

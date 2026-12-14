@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
-import '../config/app_typography.dart';
 import '../models/product.dart';
 import '../models/category.dart';
 import '../services/library_service.dart';
@@ -14,7 +13,6 @@ import '../services/order_service.dart';
 import '../services/text_size_service.dart';
 import '../services/category_api_service.dart';
 import '../widgets/main_screen_wrapper.dart';
-import '../widgets/custom_loader.dart';
 import '../widgets/components/custom_error_state.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/see_more_card.dart';
@@ -57,7 +55,7 @@ class _LibraryScreenState extends State<LibraryScreen>
   bool _isLoadingMore = false;
   bool _hasMoreProducts = true;
   int _currentPage = 1;
-  int _productsPerPage = 25;
+  final int _productsPerPage = 25;
   int _cartItemCount = 0;
   int _ordersCount = 0;
   String? _error;
@@ -996,10 +994,11 @@ class _LibraryScreenState extends State<LibraryScreen>
         ),
       ];
     }
-    if (_filteredProducts.isEmpty)
+    if (_filteredProducts.isEmpty) {
       return [
         SliverFillRemaining(hasScrollBody: false, child: _buildEmptyState()),
       ];
+    }
 
     return [
       SliverFadeTransition(
@@ -1024,7 +1023,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 if (index == _filteredProducts.length && _hasMoreProducts) {
                   return SeeMoreCard(
                     cardColor: AppColors.screenCard,
-                    borderColor: AppColors.shopGreen.withOpacity(0.3),
+                    borderColor: AppColors.shopGreen.withValues(alpha: 0.3),
                     iconColor: AppColors.shopGreen,
                     textColor: AppColors.shopGreen,
                     subtitleColor: const Color(0xFF999999),
@@ -1103,7 +1102,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.shopBlue.withOpacity(0.3),
+                    color: AppColors.shopBlue.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

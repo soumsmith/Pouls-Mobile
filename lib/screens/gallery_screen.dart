@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/gallery_image.dart';
 import '../services/gallery_service.dart';
 import '../config/app_colors.dart';
@@ -335,16 +335,13 @@ class _ImageDialogState extends State<_ImageDialog> {
                     maxScale: 4.0,
                     panEnabled: true,
                     child: image.imageUrl.startsWith('http')
-                        ? Image.network(
-                            image.imageUrl,
+                        ? CachedNetworkImage(
+                            imageUrl: image.imageUrl,
                             fit: BoxFit.contain,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return const Center(
-                                child: CircularProgressIndicator(color: Colors.white),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) => Container(
+                            placeholder: (context, url) => const Center(
+                              child: CircularProgressIndicator(color: Colors.white),
+                            ),
+                            errorWidget: (context, url, error) => Container(
                               color: Colors.black,
                               child: const Center(
                                 child: Icon(
@@ -380,7 +377,7 @@ class _ImageDialogState extends State<_ImageDialog> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.7),
+                  color: Colors.black.withValues(alpha: 0.7),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -404,8 +401,8 @@ class _ImageDialogState extends State<_ImageDialog> {
                   height: 50,
                   decoration: BoxDecoration(
                     color: (_currentIndex > 0)
-                        ? Colors.black.withOpacity(0.7)
-                        : Colors.black.withOpacity(0.3),
+                        ? Colors.black.withValues(alpha: 0.7)
+                        : Colors.black.withValues(alpha: 0.3),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -430,8 +427,8 @@ class _ImageDialogState extends State<_ImageDialog> {
                   height: 50,
                   decoration: BoxDecoration(
                     color: (_currentIndex < widget.images.length - 1)
-                        ? Colors.black.withOpacity(0.7)
-                        : Colors.black.withOpacity(0.3),
+                        ? Colors.black.withValues(alpha: 0.7)
+                        : Colors.black.withValues(alpha: 0.3),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -452,7 +449,7 @@ class _ImageDialogState extends State<_ImageDialog> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -480,7 +477,7 @@ class _ImageDialogState extends State<_ImageDialog> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -498,7 +495,7 @@ class _ImageDialogState extends State<_ImageDialog> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -516,7 +513,7 @@ class _ImageDialogState extends State<_ImageDialog> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

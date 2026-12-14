@@ -9,7 +9,6 @@ import '../widgets/bottom_fade_gradient.dart';
 import '../widgets/components/bottom_spacer.dart';
 import '../widgets/scroll_to_top_fab.dart';
 import '../config/app_colors.dart';
-import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
 import '../widgets/skeleton_box.dart';
 import '../widgets/see_more_card.dart';
@@ -24,7 +23,7 @@ import '../utils/html_helper.dart';
 
 class AllVideosScreen extends StatefulWidget {
   final String ecoleCode;
-  const AllVideosScreen({Key? key, required this.ecoleCode}) : super(key: key);
+  const AllVideosScreen({super.key, required this.ecoleCode});
 
   @override
   State<AllVideosScreen> createState() => _AllVideosScreenState();
@@ -326,10 +325,10 @@ class _AllVideosScreenState extends State<AllVideosScreen> {
                         if (index == _mixedVideos.length && _hasMore) {
                           return SeeMoreCard(
                             cardColor: AppColors.screenCardThemed(context),
-                            borderColor: const Color(0xFF10B981).withOpacity(0.3), // Green for videos
+                            borderColor: const Color(0xFF10B981).withValues(alpha: 0.3), // Green for videos
                             iconColor: const Color(0xFF10B981),
                             textColor: const Color(0xFF10B981),
-                            subtitleColor: const Color(0xFF10B981).withOpacity(0.5),
+                            subtitleColor: const Color(0xFF10B981).withValues(alpha: 0.5),
                             title: _isLoadingMore ? 'Chargement...' : 'Voir plus',
                             subtitle: _isLoadingMore ? '' : 'de vidéos',
                             onTap: _isLoadingMore ? () {} : _loadMoreVideos,
@@ -402,7 +401,7 @@ class _AllVideosScreenState extends State<AllVideosScreen> {
 class VideoPlayerScreen extends StatelessWidget {
   final CoulisseExcellence video;
 
-  const VideoPlayerScreen({Key? key, required this.video}) : super(key: key);
+  const VideoPlayerScreen({super.key, required this.video});
 
   @override
   Widget build(BuildContext context) {
@@ -426,7 +425,7 @@ class VideoPlayerScreen extends StatelessWidget {
             Icon(
               Icons.play_circle_filled,
               size: 100,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
             const SizedBox(height: 20),
             const Text(
@@ -441,7 +440,7 @@ class VideoPlayerScreen extends StatelessWidget {
             Text(
               HtmlHelper.stripHtmlTags(video.titre),
               style: TextStyle(
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 fontSize: 14,
               ),
               textAlign: TextAlign.center,

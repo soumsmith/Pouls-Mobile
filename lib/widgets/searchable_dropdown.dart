@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/text_size_service.dart';
 import '../config/app_colors.dart';
-import '../config/app_typography.dart';
 import '../config/app_dimensions.dart';
 
 /// Widget Dropdown avec recherche intégrée
@@ -389,7 +388,7 @@ class _DropdownOverlayContentState extends State<_DropdownOverlayContent> {
                                     bottom: BorderSide(
                                       color: AppColors.getBorderColor(
                                         widget.isDarkMode,
-                                      ).withOpacity(0.5),
+                                      ).withValues(alpha: 0.5),
                                       width: 0.5,
                                     ),
                                   ),

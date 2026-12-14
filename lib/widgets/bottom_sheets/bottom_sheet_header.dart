@@ -22,7 +22,7 @@ class BottomSheetHeader extends StatelessWidget {
   final DraggableScrollableController? draggableController;
 
   const BottomSheetHeader({
-    Key? key,
+    super.key,
     required this.icon,
     this.imagePath,
     this.imageBackgroundColor,
@@ -40,7 +40,7 @@ class BottomSheetHeader extends StatelessWidget {
     this.titleFontWeight,
     this.padding,
     this.draggableController,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ class BottomSheetHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: imagePath != null 
                         ? AppColors.actionMenuCardBg(context) 
-                        : (imageBackgroundColor ?? iconColor.withOpacity(0.15)),
+                        : (imageBackgroundColor ?? iconColor.withValues(alpha: 0.15)),
                     borderRadius: BorderRadius.circular(imagePath != null ? (imageBorderRadius ?? 14) : 10),
                   ),
                   child: imagePath != null

@@ -1,4 +1,5 @@
 import '../services/country_service.dart';
+import 'secrets.dart';
 
 /// Configuration de l'application
 ///
@@ -6,39 +7,46 @@ import '../services/country_service.dart';
 /// Quand MOCK_MODE = false, l'application utilisera RemoteApiService
 /// pour consommer les vraies API REST (Quarkus)
 class AppConfig {
-  // TODO: Passer à false en production pour utiliser les vraies API
-  static const bool MOCK_MODE = true;
+  /// Sélectionne [MockApiService] (qui lit en réalité la base SQLite locale
+  /// — malgré son nom, ce n'est pas de la fausse donnée) plutôt que
+  /// [RemoteApiService], qui n'est qu'un squelette non implémenté
+  /// (`UnimplementedError` sur chaque méthode, voir ce fichier). `true` par
+  /// défaut car c'est aujourd'hui le seul chemin fonctionnel ; repasser à
+  /// `--dart-define=MOCK_MODE=false` seulement une fois RemoteApiService
+  /// réellement implémenté.
+  static const bool MOCK_MODE = bool.fromEnvironment(
+    'MOCK_MODE',
+    defaultValue: true,
+  );
 
-  // URL de base de l'API Pouls Scolaire
-  // IMPORTANT : Pour accéder à localhost depuis un émulateur/appareil :
-  // - Émulateur Android : utilisez 'http://10.0.2.2:8889/api' (10.0.2.2 = localhost de la machine hôte)
-  // - Appareil Android physique : utilisez l'IP locale de votre machine (ex: 'http://192.168.1.100:8889/api')
-  // - Chrome/Windows Desktop : utilisez 'http://localhost:8889/api'
-  // - iOS Simulator : utilisez 'http://localhost:8889/api'
-  // - iOS Appareil physique : utilisez l'IP locale de votre machine (ex: 'http://192.168.1.100:8889/api')
-  //
-  // Pour trouver votre IP locale sur Windows :
-  //   ipconfig (cherchez "Adresse IPv4" de votre carte réseau)
-  // Pour trouver votre IP locale sur Mac/Linux :
-  //   ifconfig ou ip addr (cherchez "inet" de votre carte réseau)
-  //
-  // Production :
-  //static const String API_BASE_URL = 'https://api-pro.pouls-scolaire.net/api';
-
-  // Configuration pour développement local (émulateur Android)
-  static const String API_BASE_URL = 'http://10.0.2.2:8889/api';
-
-  // Pour Chrome/Windows Desktop, décommentez cette ligne et commentez celle du dessus :
-  //static const String API_BASE_URL = 'http://localhost:8889/api';
+  // URL de base de l'API Pouls Scolaire.
+  // Par défaut : l'API de production. Pour pointer vers un backend local en
+  // développement, lancer avec, par exemple :
+  //   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8889/api   (émulateur Android)
+  //   flutter run --dart-define=API_BASE_URL=http://localhost:8889/api  (iOS simulator / Chrome / Desktop)
+  //   flutter run --dart-define=API_BASE_URL=http://192.168.1.100:8889/api (appareil physique, IP locale)
+  static const String API_BASE_URL = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api-pro.pouls-scolaire.net/api',
+  );
 
   /// URL de base pour l'API de consultation (notes/bulletins), voir
   /// API-CONSULTATION-MOBILE.pdf. Authentification par compte de service
   /// unique (PedagogieAuthService), pas de login par parent.
   static const String PEDAGOGIE_API_BASE_URL =
       'https://api-pedagogie.pouls-scolaire.net/api';
-  static const String PEDAGOGIE_AUTH_EMAIL =
-      'admin-koffi@pedagogie.pouls-scolaire.net';
-  static const String PEDAGOGIE_AUTH_PASSWORD = 'admin!Pedago!2026';
+
+  /// Identifiants du compte de service : lus depuis `lib/config/secrets.dart`
+  /// (non versionné, modèle dans `secrets.example.dart`), quel que soit le
+  /// mode de lancement. Un `--dart-define` du même nom reste prioritaire.
+  static const String PEDAGOGIE_AUTH_EMAIL = String.fromEnvironment(
+    'PEDAGOGIE_AUTH_EMAIL',
+    defaultValue: Secrets.pedagogieAuthEmail,
+  );
+  static const String PEDAGOGIE_AUTH_PASSWORD = String.fromEnvironment(
+    'PEDAGOGIE_AUTH_PASSWORD',
+    defaultValue: Secrets.pedagogieAuthPassword,
+  );
 
   /// URL de base pour l'API Vie-Ecoles. Dépend du pays choisi par
   /// l'utilisateur (connexion/inscription, modifiable dans les paramètres)

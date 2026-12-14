@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../config/app_colors.dart';
 import '../models/child.dart';
 import '../widgets/components/custom_button.dart';
@@ -122,13 +123,15 @@ class EleveInscriptionDetailScreen extends StatelessWidget {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.screenOrange.withOpacity(0.12),
+                          color: AppColors.screenOrange.withValues(alpha: 0.12),
                         ),
                         child: photo.isNotEmpty
-                            ? Image.network(
-                                photo,
+                            ? CachedNetworkImage(
+                                imageUrl: photo,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
+                                memCacheWidth: 192,
+                                memCacheHeight: 192,
+                                errorWidget: (context, url, error) =>
                                     Icon(
                                       Icons.person_rounded,
                                       size: 48,
@@ -224,7 +227,7 @@ class EleveInscriptionDetailScreen extends StatelessWidget {
             color: AppColors.screenSurfaceThemed(context),
             boxShadow: [
               BoxShadow(
-                color: (isDark ? Colors.black : Colors.black12).withOpacity(0.08),
+                color: (isDark ? Colors.black : Colors.black12).withValues(alpha: 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, -4),
               ),

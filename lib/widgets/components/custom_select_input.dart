@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:parents_responsable/config/app_colors.dart';
 import '../searchable_dropdown.dart';
-import '../../services/text_size_service.dart';
-import '../../config/app_colors.dart';
 
 class CustomSelectInput extends StatelessWidget {
   final String label;
@@ -14,7 +12,7 @@ class CustomSelectInput extends StatelessWidget {
   final bool autoFocusSearch;
 
   const CustomSelectInput({
-    Key? key,
+    super.key,
     required this.label,
     required this.value,
     required this.items,
@@ -22,7 +20,7 @@ class CustomSelectInput extends StatelessWidget {
     required this.isDarkMode,
     this.required = false,
     this.autoFocusSearch = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

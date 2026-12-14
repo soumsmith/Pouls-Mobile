@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
 import '../services/text_size_service.dart';
 import 'image_menu_card_external_title.dart';
-import '../widgets/module_guard.dart';
 
 // Modèle pour définir une action d'établissement
 class EstablishmentAction {
@@ -96,8 +94,8 @@ class EstablishmentActionSection extends StatelessWidget {
             height: null,
             titleMaxLines: 2,
             backgroundColor: isDark
-                ? action.color.withOpacity(0.15)
-                : action.color.withOpacity(0.1),
+                ? action.color.withValues(alpha: 0.15)
+                : action.color.withValues(alpha: 0.1),
             textColor: isDark ? Colors.white : Colors.black,
             allowLineBreak: true,
             centerTitle: true,
@@ -128,7 +126,7 @@ class EstablishmentActionSection extends StatelessWidget {
           height: null,
           externalTitleSpacing: 10.0,
           titleMaxLines: 2,
-          backgroundColor: action.color.withOpacity(0.1),
+          backgroundColor: action.color.withValues(alpha: 0.1),
           allowLineBreak: true,
           centerTitle: true,
           moduleIdentifiant: action.moduleIdentifiant,
@@ -170,7 +168,7 @@ class EstablishmentCommunitySection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             scrollDirection: Axis.horizontal,
             itemCount: actions.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final action = actions[index];
               return ImageMenuCardExternalTitle(
@@ -189,7 +187,7 @@ class EstablishmentCommunitySection extends StatelessWidget {
                 enableOuterBorder: true,
                 innerBorderWidth: 0.5,
                 outerBorderWidth: 0.5,
-                innerBorderColor: action.color.withOpacity(0.3),
+                innerBorderColor: action.color.withValues(alpha: 0.3),
                 color: action.color,
                 actionText: action.actionText,
                 onTap: action.onTap,
@@ -244,7 +242,7 @@ class SchoolLifeItemCard extends StatelessWidget {
                 width: imageSize,
                 height: imageSize,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: _buildImageOrIcon(imageSize),
@@ -297,7 +295,7 @@ class SchoolLifeItemCard extends StatelessWidget {
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(color: color.withOpacity(0.3), width: 1),
+                      side: BorderSide(color: color.withValues(alpha: 0.3), width: 1),
                     ),
                     minimumSize: const Size(90, 32),
                   ),

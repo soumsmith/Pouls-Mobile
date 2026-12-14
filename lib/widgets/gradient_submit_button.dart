@@ -20,7 +20,7 @@ class GradientSubmitButton extends StatelessWidget {
   final double borderRadius;
 
   const GradientSubmitButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     this.type = SubmitButtonType.primary,
@@ -29,7 +29,7 @@ class GradientSubmitButton extends StatelessWidget {
     this.height = 50,
     this.isLoading = false,
     this.borderRadius = 16,
-  }) : super(key: key);
+  });
 
   LinearGradient get _gradient {
     switch (type) {
@@ -74,7 +74,7 @@ class GradientSubmitButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           boxShadow: [
             BoxShadow(
-              color: _baseColor.withOpacity(0.3),
+              color: _baseColor.withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -141,12 +141,12 @@ class SendButton extends StatelessWidget {
   final bool isLoading;
 
   const SendButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     this.type = SubmitButtonType.primary,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -166,10 +166,10 @@ class RecommendationSubmitButton extends StatelessWidget {
   final bool isLoading;
 
   const RecommendationSubmitButton({
-    Key? key,
+    super.key,
     required this.onPressed,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -190,10 +190,10 @@ class SponsorshipSubmitButton extends StatelessWidget {
   final bool isLoading;
 
   const SponsorshipSubmitButton({
-    Key? key,
+    super.key,
     required this.onPressed,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -214,10 +214,10 @@ class RatingSubmitButton extends StatelessWidget {
   final bool isLoading;
 
   const RatingSubmitButton({
-    Key? key,
+    super.key,
     required this.onPressed,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

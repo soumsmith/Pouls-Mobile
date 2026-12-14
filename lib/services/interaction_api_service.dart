@@ -30,7 +30,7 @@ class InteractionApiService {
       final body = {
         'user_id': userId,
         'type': type,
-        if (content != null) 'content': content,
+        'content': ?content,
       };
 
       print('🌐 POST URL: ${HttpService.baseUrl}$endpoint');

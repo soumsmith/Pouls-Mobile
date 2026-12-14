@@ -223,7 +223,7 @@ class ScolariteService {
       compteur++;
 
       if (compteur == 3 && i != 0) {
-        resultat = ' ' + resultat;
+        resultat = ' $resultat';
         compteur = 0;
       }
     }

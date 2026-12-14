@@ -32,7 +32,7 @@ class FilterRowWidget extends StatelessWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: filters.length,
-          separatorBuilder: (_, __) => SizedBox(width: AppDimensions.getFilterSpacing(context)),
+          separatorBuilder: (_, _) => SizedBox(width: AppDimensions.getFilterSpacing(context)),
           itemBuilder: (_, i) {
             final filter = filters[i];
             final isSelected = filter == selectedFilter;
@@ -50,12 +50,12 @@ class FilterRowWidget extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     gradient: isSelected ? (selectedGradient ?? AppColors.screenOrangeGradient) : null,
-                    color: isSelected ? (selectedColor ?? null) : (unselectedColor ?? AppColors.screenSurfaceThemed(context)),
+                    color: isSelected ? (selectedColor) : (unselectedColor ?? AppColors.screenSurfaceThemed(context)),
                     borderRadius: BorderRadius.circular(AppDimensions.getFilterBorderRadius(context)),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: (selectedColor ?? AppColors.screenOrange).withOpacity(0.30),
+                              color: (selectedColor ?? AppColors.screenOrange).withValues(alpha: 0.30),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),

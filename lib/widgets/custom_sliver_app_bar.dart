@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:parents_responsable/config/app_dimensions.dart';
+import 'package:parents_responsable/services/home_background_service.dart';
+import 'package:parents_responsable/widgets/rounded_content.dart';
 import 'package:parents_responsable/config/app_colors.dart';
 import 'package:parents_responsable/widgets/main_screen_wrapper.dart';
 import 'package:parents_responsable/services/text_size_service.dart';
@@ -26,6 +29,11 @@ class CustomSliverAppBar extends StatelessWidget {
   final Color textColor;
   final Color? actionButtonBackgroundColor;
 
+  /// Fond de l'écran d'accueil + contenu aux coins arrondis (voir
+  /// [RoundedContent]). Non renseigné : suit [RoundedContent.enabled].
+  /// Sans effet si l'écran impose déjà [backgroundColor] ou [flexibleSpace].
+  final bool? useHomeBackground;
+
   const CustomSliverAppBar({
     super.key,
     required this.title,
@@ -47,10 +55,24 @@ class CustomSliverAppBar extends StatelessWidget {
     this.isSliver = true, // Par défaut, se comporte comme un SliverAppBar
     this.textColor = Colors.black,
     this.actionButtonBackgroundColor,
+    this.useHomeBackground,
   });
 
   @override
   Widget build(BuildContext context) {
+    final homeStyle =
+        (useHomeBackground ?? RoundedContent.enabled) &&
+        backgroundColor == null &&
+        flexibleSpace == null;
+    if (!homeStyle) return _buildBar(context, homeStyle: false);
+    // Se met à jour si l'utilisateur change le fond d'accueil.
+    return ListenableBuilder(
+      listenable: HomeBackgroundService(),
+      builder: (context, _) => _buildBar(context, homeStyle: true),
+    );
+  }
+
+  Widget _buildBar(BuildContext context, {required bool homeStyle}) {
     final textSizeService = TextSizeService();
 
     final resolvedTitle =
@@ -59,24 +81,46 @@ class CustomSliverAppBar extends StatelessWidget {
             ? null
             : Text(
                 title,
-                style:
-                    titleTextStyle ??
-                    TextStyle(
-                      fontSize: textSizeService.getScaledFontSize(18),
-                      fontWeight: FontWeight.w700,
-                      color: backgroundColor != null
-                          ? textColor
-                          : AppColors.screenTextPrimaryThemed(context),
-                      letterSpacing: -0.5,
-                    ),
+                style: homeStyle
+                    ? (titleTextStyle ??
+                              TextStyle(
+                                fontSize: textSizeService.getScaledFontSize(18),
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.5,
+                              ))
+                          .copyWith(color: Colors.white)
+                    : titleTextStyle ??
+                          TextStyle(
+                            fontSize: textSizeService.getScaledFontSize(18),
+                            fontWeight: FontWeight.w700,
+                            color: backgroundColor != null
+                                ? textColor
+                                : AppColors.screenTextPrimaryThemed(context),
+                            letterSpacing: -0.5,
+                          ),
               ));
 
     final resolvedLeading =
         leading ??
-        (automaticallyImplyLeading ? _buildDefaultLeading(context) : null);
-    final resolvedBgColor =
-        backgroundColor ?? AppColors.screenSurfaceThemed(context);
+        (automaticallyImplyLeading
+            ? _buildDefaultLeading(context, homeStyle: homeStyle)
+            : null);
+    final resolvedBgColor = homeStyle
+        ? HomeBackgroundService().seamColor
+        : backgroundColor ?? AppColors.screenSurfaceThemed(context);
     final resolvedSurfaceColor = surfaceTintColor ?? Colors.transparent;
+    final resolvedFlexibleSpace = homeStyle
+        ? DecoratedBox(decoration: RoundedContent.supportDecoration())
+        : flexibleSpace;
+    final PreferredSizeWidget? resolvedBottom = homeStyle
+        ? const RoundedContentLip()
+        : null;
+    final SystemUiOverlayStyle? overlayStyle = homeStyle
+        ? SystemUiOverlayStyle.light
+        : null;
+    final IconThemeData? iconTheme = homeStyle
+        ? const IconThemeData(color: Colors.white)
+        : null;
 
     final List<Widget>? resolvedActions = actions != null && actions!.isNotEmpty
         ? [
@@ -95,7 +139,10 @@ class CustomSliverAppBar extends StatelessWidget {
         leading: resolvedLeading,
         title: resolvedTitle,
         actions: resolvedActions,
-        flexibleSpace: flexibleSpace,
+        flexibleSpace: resolvedFlexibleSpace,
+        bottom: resolvedBottom,
+        systemOverlayStyle: overlayStyle,
+        iconTheme: iconTheme,
         centerTitle: false,
       );
     }
@@ -111,15 +158,39 @@ class CustomSliverAppBar extends StatelessWidget {
       leading: resolvedLeading,
       title: resolvedTitle,
       actions: resolvedActions,
-      flexibleSpace: flexibleSpace,
+      flexibleSpace: resolvedFlexibleSpace,
+      bottom: resolvedBottom,
+      systemOverlayStyle: overlayStyle,
+      iconTheme: iconTheme,
     );
   }
 
   /// Bouton de retour par défaut
-  Widget _buildDefaultLeading(BuildContext context) {
+  Widget _buildDefaultLeading(BuildContext context, {bool homeStyle = false}) {
     final themeIsDark = Theme.of(context).brightness == Brightness.dark;
-    final useDarkStyle = isDark || themeIsDark;
-    final hasCustomBg = backgroundColor != null && backgroundColor != Colors.transparent;
+    final useDarkStyle = isDark || themeIsDark || homeStyle;
+    final hasCustomBg =
+        homeStyle ||
+        (backgroundColor != null && backgroundColor != Colors.transparent);
+    if (homeStyle) {
+      return GestureDetector(
+        onTap: onBackTap ?? () => _handleBackNavigation(context),
+        child: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(
+              AppDimensions.getButtonBorderRadius(context),
+            ),
+          ),
+          child: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 16,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       onTap: onBackTap ?? () => _handleBackNavigation(context),
@@ -127,9 +198,9 @@ class CustomSliverAppBar extends StatelessWidget {
         margin: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: actionButtonBackgroundColor != null
-              ? actionButtonBackgroundColor!.withOpacity(0.25)
+              ? actionButtonBackgroundColor!.withValues(alpha: 0.25)
               : (hasCustomBg
-                    ? textColor.withOpacity(0.15)
+                    ? textColor.withValues(alpha: 0.15)
                     : (useDarkStyle
                           ? const Color(0xFF262626)
                           : AppColors.screenCardThemed(context))),
@@ -211,9 +282,9 @@ class AppBarIconButton extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: backgroundColor != null
-              ? backgroundColor!.withOpacity(0.15)
+              ? backgroundColor!.withValues(alpha: 0.15)
               : (hasCustomBg
-                    ? (iconColor ?? Colors.black).withOpacity(0.15)
+                    ? (iconColor ?? Colors.black).withValues(alpha: 0.15)
                     : (useDarkStyle
                           ? const Color(0xFF262626)
                           : AppColors.screenCardThemed(context))),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../config/app_colors.dart';
-import '../config/app_dimensions.dart';
 import '../services/text_size_service.dart';
 
 /// Widget réutilisable pour les en-têtes de section avec indicateur coloré
@@ -81,7 +80,7 @@ class SectionHeaderWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
 import '../models/cart_item.dart';
@@ -292,7 +293,7 @@ class _OrdersScreenState extends State<OrdersScreen>
       decoration: BoxDecoration(
         color: AppColors.screenCardThemed(context),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.screenDividerThemed(context).withOpacity(0.5), width: 1),
+        border: Border.all(color: AppColors.screenDividerThemed(context).withValues(alpha: 0.5), width: 1),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
       ),
       child: Row(
@@ -314,7 +315,7 @@ class _OrdersScreenState extends State<OrdersScreen>
     return Container(
       width: 1,
       height: 36,
-      color: AppColors.screenDividerThemed(context).withOpacity(0.5),
+      color: AppColors.screenDividerThemed(context).withValues(alpha: 0.5),
     );
   }
 
@@ -518,7 +519,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: statusInfo.color.withOpacity(0.1),
+                              color: statusInfo.color.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -819,7 +820,7 @@ class _OrderDetailsSheetState extends State<_OrderDetailsSheet> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: statusInfo.color.withOpacity(0.1),
+                      color: statusInfo.color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -964,10 +965,12 @@ class _OrderDetailsSheetState extends State<_OrderDetailsSheet> {
                   height: 76,
                   color: const Color(0xFFF5F5F5),
                   child: item.product.imageUrl != null
-                      ? Image.network(
-                          item.product.imageUrl!,
+                      ? CachedNetworkImage(
+                          imageUrl: item.product.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          memCacheWidth: 152,
+                          memCacheHeight: 152,
+                          errorWidget: (_, _, _) => const Icon(
                             Icons.image_not_supported_outlined,
                             color: Color(0xFFCCCCCC),
                             size: 30,
@@ -1176,7 +1179,7 @@ class _CancelButtonState extends State<_CancelButton> {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF0F0),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.red.withOpacity(0.2), width: 1.5),
+          border: Border.all(color: Colors.red.withValues(alpha: 0.2), width: 1.5),
         ),
         child: Center(
           child: _isLoading
@@ -1260,7 +1263,7 @@ class _CancelButtonState extends State<_CancelButton> {
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
                           color: isSelected 
-                              ? Colors.red[500]!.withOpacity(isDark ? 0.15 : 0.05)
+                              ? Colors.red[500]!.withValues(alpha: isDark ? 0.15 : 0.05)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
@@ -1304,7 +1307,7 @@ class _CancelButtonState extends State<_CancelButton> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                     if (selectedReason == "Autre raison (saisir ci-dessous)") ...[
                       const SizedBox(height: 12),
                       TextField(

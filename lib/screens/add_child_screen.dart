@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/child.dart';
 import '../models/code_dren_ecole.dart';
 import '../models/eleve_module_etablissement.dart';
@@ -1205,7 +1206,7 @@ class _AddChildScreenState extends State<AddChildScreen>
       decoration: BoxDecoration(
         color: const Color(0xFFFFF0F0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.2)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -1249,10 +1250,12 @@ class _AddChildScreenState extends State<AddChildScreen>
                   height: 56,
                   color: AppColors.screenCardThemed(context),
                   child: photo.isNotEmpty
-                      ? Image.network(
-                          photo,
+                      ? CachedNetworkImage(
+                          imageUrl: photo,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Icon(
+                          memCacheWidth: 112,
+                          memCacheHeight: 112,
+                          errorWidget: (_, _, _) => Icon(
                             Icons.person,
                             color: AppColors.screenTextSecondaryThemed(context),
                             size: 28,
@@ -1526,7 +1529,7 @@ class _AddChildScreenState extends State<AddChildScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.12),
+                      color: statusColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -1564,7 +1567,6 @@ class _AddChildScreenState extends State<AddChildScreen>
     bool isLoading = false,
     IconData? icon,
     Color color = AppColors.screenOrange,
-    Color? shadowColor,
     double height = 54,
     bool outlined = false,
   }) {
@@ -1583,7 +1585,7 @@ class _AddChildScreenState extends State<AddChildScreen>
             : LinearGradient(
                 colors: color == AppColors.screenOrange
                     ? const [Color(0xFFFF7A3C), AppColors.screenOrange]
-                    : [color.withOpacity(0.85), color],
+                    : [color.withValues(alpha: 0.85), color],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),

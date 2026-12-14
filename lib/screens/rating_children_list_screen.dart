@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../services/auth_service.dart';
 import '../services/mock_api_service.dart';
 import '../models/child.dart';
@@ -100,7 +99,7 @@ class _RatingChildrenListScreenState extends State<RatingChildrenListScreen>
       schoolName: schoolName,
       schoolColor: widget.actionColor,
       imagePath: widget.imagePath,
-      imageBackgroundColor: widget.actionColor.withOpacity(0.1),
+      imageBackgroundColor: widget.actionColor.withValues(alpha: 0.1),
       imageBorderRadius: AppDimensions.getImageBorderRadius(context),
       onRatingSubmitted: (rating, comment) async {
         // Obtenir le numéro de l'utilisateur connecté
@@ -178,13 +177,13 @@ class _RatingChildrenListScreenState extends State<RatingChildrenListScreen>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05),
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.05),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -250,7 +249,7 @@ class _RatingChildrenListScreenState extends State<RatingChildrenListScreen>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: widget.actionColor.withOpacity(0.1),
+                            color: widget.actionColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -285,8 +284,8 @@ class _RatingChildrenListScreenState extends State<RatingChildrenListScreen>
                     height: 32,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withOpacity(0.05)
-                          : Colors.black.withOpacity(0.03),
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.03),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -313,7 +312,7 @@ class _RatingChildrenListScreenState extends State<RatingChildrenListScreen>
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: widget.actionColor.withOpacity(0.1),
+              color: widget.actionColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.child_care, size: 36, color: widget.actionColor),

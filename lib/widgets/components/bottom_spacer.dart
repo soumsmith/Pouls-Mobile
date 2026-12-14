@@ -5,9 +5,9 @@ class BottomSpacer extends StatelessWidget {
   final double height;
 
   const BottomSpacer({
-    Key? key,
+    super.key,
     this.height = 80.0,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

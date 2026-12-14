@@ -5,10 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/ad_model.dart';
 import '../services/ad_service.dart';
-import 'share_bottom_sheet.dart';
 
 class HomeAdBanner extends StatefulWidget {
-  const HomeAdBanner({Key? key}) : super(key: key);
+  const HomeAdBanner({super.key});
 
   @override
   State<HomeAdBanner> createState() => _HomeAdBannerState();
@@ -91,7 +90,7 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Close',
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, animation, secondaryAnimation) {
         return const SizedBox.shrink();
@@ -122,8 +121,8 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(
-                                  isDark ? 0.4 : 0.15,
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.4 : 0.15,
                                 ),
                                 blurRadius: 24,
                                 offset: const Offset(0, 8),
@@ -161,7 +160,7 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
                                   onTap: () {
                                     Navigator.pop(dialogContext);
                                     Navigator.push(
-                                      this.context, // Context d'origine externe
+                                      context, // Context d'origine externe
                                       MaterialPageRoute(
                                         builder: (context) =>
                                             AdImageDetailScreen(ad: ad),
@@ -212,8 +211,8 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(
-                                  isDark ? 0.3 : 0.1,
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.3 : 0.1,
                                 ),
                                 blurRadius: 16,
                                 offset: const Offset(0, 4),
@@ -270,7 +269,7 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -350,7 +349,7 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
                         borderRadius: BorderRadius.circular(4),
                         color: _currentPage == index
                             ? Colors.white
-                            : Colors.white.withOpacity(0.5),
+                            : Colors.white.withValues(alpha: 0.5),
                       ),
                     );
                   }),
@@ -365,7 +364,7 @@ class _HomeAdBannerState extends State<HomeAdBanner> {
 
 class AdImageDetailScreen extends StatelessWidget {
   final AdModel ad;
-  const AdImageDetailScreen({Key? key, required this.ad}) : super(key: key);
+  const AdImageDetailScreen({super.key, required this.ad});
 
   @override
   Widget build(BuildContext context) {

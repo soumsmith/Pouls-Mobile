@@ -10,7 +10,6 @@ import '../services/notification_service.dart';
 import '../utils/notification_helper.dart';
 import '../widgets/payment_verification_dialog.dart';
 import '../widgets/custom_sliver_app_bar.dart';
-import '../config/app_dimensions.dart';
 import '../config/app_config.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/components/bottom_spacer.dart';
@@ -247,7 +246,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withOpacity(0.04)
+                      ? Colors.white.withValues(alpha: 0.04)
                       : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
@@ -312,7 +311,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: selectedIds.isNotEmpty
-                            ? const Color(0xFFF59E0B).withOpacity(0.15)
+                            ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
                             : (isDark
                                   ? Colors.white10
                                   : const Color(0xFFE2E8F0)),
@@ -340,7 +339,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               Expanded(
                 child: ListView.separated(
                   itemCount: children.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final child = children[index];
                     final isSelected = selectedIds.contains(child.id);
@@ -353,7 +352,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         duration: const Duration(milliseconds: 200),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? Colors.white.withOpacity(0.04)
+                              ? Colors.white.withValues(alpha: 0.04)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
@@ -364,7 +363,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.03),
+                              color: Colors.black.withValues(alpha: 0.03),
                               blurRadius: 6,
                               offset: const Offset(0, 3),
                             ),
@@ -640,7 +639,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   ),
                   filled: true,
                   fillColor: isDark
-                      ? Colors.white.withOpacity(0.05)
+                      ? Colors.white.withValues(alpha: 0.05)
                       : Colors.grey.shade100,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -757,15 +756,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : primaryColor).withOpacity(0.08),
+            color: (isDark ? Colors.black : primaryColor).withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
         border: Border.all(
           color: offer.isPopular
-              ? const Color(0xFFF59E0B).withOpacity(0.5)
-              : (isDark ? Colors.white10 : Colors.black.withOpacity(0.05)),
+              ? const Color(0xFFF59E0B).withValues(alpha: 0.5)
+              : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
           width: offer.isPopular ? 1.5 : 1,
         ),
       ),
@@ -787,13 +786,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       height: 170,
                       color: isDark
                           ? Colors.white10
-                          : Colors.black.withOpacity(0.02),
+                          : Colors.black.withValues(alpha: 0.02),
                     ),
                     errorWidget: (context, url, error) => Container(
                       height: 170,
                       color: isDark
                           ? Colors.white10
-                          : Colors.black.withOpacity(0.02),
+                          : Colors.black.withValues(alpha: 0.02),
                       child: Icon(
                         Icons.image_not_supported,
                         size: 24,
@@ -821,7 +820,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFF59E0B).withOpacity(0.3),
+                            color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -912,7 +911,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: isDark
-                  ? Colors.white.withOpacity(0.05)
+                  ? Colors.white.withValues(alpha: 0.05)
                   : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -1014,7 +1013,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withOpacity(0.05)
+                      ? Colors.white.withValues(alpha: 0.05)
                       : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
@@ -1085,7 +1084,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             Icon(
               Icons.family_restroom,
               size: 16,
-              color: primaryColor.withOpacity(0.8),
+              color: primaryColor.withValues(alpha: 0.8),
             ),
             const SizedBox(width: 6),
             Text(
@@ -1171,7 +1170,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             onPressed: () => _subscribe(offer),
             style: ElevatedButton.styleFrom(
               backgroundColor: isDark
-                  ? Colors.white.withOpacity(0.08)
+                  ? Colors.white.withValues(alpha: 0.08)
                   : const Color(0xFFF2F4F7),
               elevation: 0,
               shadowColor: Colors.transparent,

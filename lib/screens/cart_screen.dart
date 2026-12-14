@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import '../widgets/rounded_content.dart';
 import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
-import '../config/app_typography.dart';
 import '../models/cart_item.dart';
 import '../models/lieu_livraison.dart';
 import '../services/cart_service.dart';
 import '../services/order_service.dart';
 import '../services/lieu_livraison_service.dart';
-import '../widgets/back_button_widget.dart';
 import '../widgets/searchable_dropdown.dart';
 import '../widgets/order_wizard_bottom_sheet.dart';
 import '../services/auth_service.dart';
@@ -39,7 +39,7 @@ class _CartScreenState extends State<CartScreen>
   final AuthService _authService = AuthService();
   Cart? _cart;
   bool _isLoading = true;
-  bool _isCheckingOut = false;
+  final bool _isCheckingOut = false;
 
   List<LieuLivraison> _lieuxLivraison = [];
   LieuLivraison? _selectedLieu;
@@ -220,7 +220,7 @@ class _CartScreenState extends State<CartScreen>
     return Scaffold(
       backgroundColor: AppColors.screenSurfaceThemed(context),
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
+        preferredSize: Size.fromHeight(56 + RoundedContent.lipHeight),
         child: CustomSliverAppBar(
           title: 'Mon Panier',
           isDark: isDark,
@@ -312,10 +312,12 @@ class _CartScreenState extends State<CartScreen>
                       ? const Color(0xFF2A2A35)
                       : const Color(0xFFF5F5F5),
                   child: item.product.imageUrl != null
-                      ? Image.network(
-                          item.product.imageUrl!,
+                      ? CachedNetworkImage(
+                          imageUrl: item.product.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Icon(
+                          memCacheWidth: 152,
+                          memCacheHeight: 152,
+                          errorWidget: (_, _, _) => Icon(
                             Icons.image_not_supported_outlined,
                             color: AppColors.screenTextSecondaryThemed(context),
                             size: 30,
@@ -611,7 +613,7 @@ class _CartScreenState extends State<CartScreen>
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: AppColors.shopBlue.withOpacity(0.35),
+              color: AppColors.shopBlue.withValues(alpha: 0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -820,29 +822,29 @@ class _CartScreenState extends State<CartScreen>
     // Récupérer les informations de l'utilisateur connecté
     final currentUser = _authService.getCurrentUser();
 
-    final _nomController = TextEditingController();
-    final _telephoneController = TextEditingController();
-    final _adresseController = TextEditingController();
-    final _emailController = TextEditingController();
-    final _villeController = TextEditingController();
-    final _paysController = TextEditingController();
-    final _communeController = TextEditingController();
-    final _ecoleController = TextEditingController();
-    final _eleveIdController = TextEditingController();
+    final nomController = TextEditingController();
+    final telephoneController = TextEditingController();
+    final adresseController = TextEditingController();
+    final emailController = TextEditingController();
+    final villeController = TextEditingController();
+    final paysController = TextEditingController();
+    final communeController = TextEditingController();
+    final ecoleController = TextEditingController();
+    final eleveIdController = TextEditingController();
 
     // Préremplir les champs avec les informations de l'utilisateur connecté
     if (currentUser != null) {
-      _nomController.text = currentUser.fullName;
-      _telephoneController.text = currentUser.phone;
-      _emailController.text = currentUser.email ?? '';
-      _adresseController.text = currentUser.adresse ?? '';
-      _villeController.text = currentUser.ville ?? '';
-      _paysController.text = 'Côte d\'Ivoire'; // Valeur par défaut
+      nomController.text = currentUser.fullName;
+      telephoneController.text = currentUser.phone;
+      emailController.text = currentUser.email ?? '';
+      adresseController.text = currentUser.adresse ?? '';
+      villeController.text = currentUser.ville ?? '';
+      paysController.text = 'Côte d\'Ivoire'; // Valeur par défaut
     }
 
-    String _typeLivraison = 'domicile';
-    double _prixLivraison = _selectedLieu?.prixlivraison.toDouble() ?? 2000;
-    bool _isSubmitting = false;
+    String typeLivraison = 'domicile';
+    double prixLivraison = _selectedLieu?.prixlivraison.toDouble() ?? 2000;
+    bool isSubmitting = false;
 
     return StatefulBuilder(
       builder: (context, setSheetState) {
@@ -939,7 +941,7 @@ class _CartScreenState extends State<CartScreen>
                           _sectionLabel(context, 'Coordonnées'),
                           const SizedBox(height: 12),
                           _buildSheetTextField(
-                            controller: _nomController,
+                            controller: nomController,
                             label: 'Nom complet',
                             hint: 'Jean Dupont',
                             icon: Icons.person_outline,
@@ -947,7 +949,7 @@ class _CartScreenState extends State<CartScreen>
                           ),
                           const SizedBox(height: 12),
                           _buildSheetTextField(
-                            controller: _telephoneController,
+                            controller: telephoneController,
                             label: 'Téléphone',
                             hint: '+225 07 00 00 00 00',
                             icon: Icons.phone_outlined,
@@ -956,7 +958,7 @@ class _CartScreenState extends State<CartScreen>
                           ),
                           const SizedBox(height: 12),
                           _buildSheetTextField(
-                            controller: _emailController,
+                            controller: emailController,
                             label: 'Email',
                             hint: 'jean@example.com',
                             icon: Icons.email_outlined,
@@ -968,7 +970,7 @@ class _CartScreenState extends State<CartScreen>
                           const SizedBox(height: 12),
 
                           _buildSheetTextField(
-                            controller: _adresseController,
+                            controller: adresseController,
                             label: 'Adresse',
                             hint: 'Quartier, rue...',
                             icon: Icons.location_on_outlined,
@@ -980,7 +982,7 @@ class _CartScreenState extends State<CartScreen>
                             children: [
                               Expanded(
                                 child: _buildSheetTextField(
-                                  controller: _villeController,
+                                  controller: villeController,
                                   label: 'Ville',
                                   hint: 'Abidjan',
                                   icon: Icons.location_city_outlined,
@@ -989,7 +991,7 @@ class _CartScreenState extends State<CartScreen>
                               const SizedBox(width: 12),
                               Expanded(
                                 child: _buildSheetTextField(
-                                  controller: _paysController,
+                                  controller: paysController,
                                   label: 'Pays',
                                   hint: 'Côte d\'Ivoire',
                                   icon: Icons.flag_outlined,
@@ -1005,8 +1007,8 @@ class _CartScreenState extends State<CartScreen>
                             onLieuSelected: (lieu) {
                               setSheetState(() {
                                 _selectedLieu = lieu;
-                                _communeController.text = lieu.nomcommune;
-                                _prixLivraison = _typeLivraison == 'domicile'
+                                communeController.text = lieu.nomcommune;
+                                prixLivraison = typeLivraison == 'domicile'
                                     ? lieu.prixlivraison.toDouble()
                                     : 0;
                               });
@@ -1022,10 +1024,10 @@ class _CartScreenState extends State<CartScreen>
                               _deliveryTypeChip(
                                 label: 'À domicile',
                                 icon: Icons.home_outlined,
-                                selected: _typeLivraison == 'domicile',
+                                selected: typeLivraison == 'domicile',
                                 onTap: () => setSheetState(() {
-                                  _typeLivraison = 'domicile';
-                                  _prixLivraison =
+                                  typeLivraison = 'domicile';
+                                  prixLivraison =
                                       _selectedLieu?.prixlivraison.toDouble() ??
                                       2000;
                                 }),
@@ -1034,10 +1036,10 @@ class _CartScreenState extends State<CartScreen>
                               _deliveryTypeChip(
                                 label: 'Retrait sur place',
                                 icon: Icons.store_outlined,
-                                selected: _typeLivraison == 'retrait',
+                                selected: typeLivraison == 'retrait',
                                 onTap: () => setSheetState(() {
-                                  _typeLivraison = 'retrait';
-                                  _prixLivraison = 0;
+                                  typeLivraison = 'retrait';
+                                  prixLivraison = 0;
                                 }),
                               ),
                             ],
@@ -1047,14 +1049,14 @@ class _CartScreenState extends State<CartScreen>
                           _sectionLabel(context, 'Informations scolaires (optionnel)'),
                           const SizedBox(height: 12),
                           _buildSheetTextField(
-                            controller: _ecoleController,
+                            controller: ecoleController,
                             label: 'École',
                             hint: 'Nom de l\'établissement',
                             icon: Icons.school_outlined,
                           ),
                           const SizedBox(height: 12),
                           _buildSheetTextField(
-                            controller: _eleveIdController,
+                            controller: eleveIdController,
                             label: 'ID Élève',
                             hint: 'Identifiant de l\'élève',
                             icon: Icons.badge_outlined,
@@ -1082,7 +1084,7 @@ class _CartScreenState extends State<CartScreen>
                                 const SizedBox(height: 8),
                                 _recapRow(
                                   'Frais de livraison',
-                                  '${_prixLivraison.toStringAsFixed(0)} FCFA',
+                                  '${prixLivraison.toStringAsFixed(0)} FCFA',
                                   isSubtitle: true,
                                 ),
                                 Padding(
@@ -1094,7 +1096,7 @@ class _CartScreenState extends State<CartScreen>
                                 ),
                                 _recapRow(
                                   'Total',
-                                  '${((_cart?.totalAmount ?? 0) + _prixLivraison).toStringAsFixed(0)} FCFA',
+                                  '${((_cart?.totalAmount ?? 0) + prixLivraison).toStringAsFixed(0)} FCFA',
                                   isTotal: true,
                                 ),
                               ],
@@ -1119,60 +1121,60 @@ class _CartScreenState extends State<CartScreen>
                       top: false,
                       child: _buildOrangeButton(
                         label: 'Confirmer la commande',
-                        isLoading: _isSubmitting,
-                        onTap: _isSubmitting
+                        isLoading: isSubmitting,
+                        onTap: isSubmitting
                             ? null
                             : () async {
-                                if (_nomController.text.trim().isEmpty ||
-                                    _telephoneController.text.trim().isEmpty ||
-                                    _adresseController.text.trim().isEmpty ||
-                                    _communeController.text.trim().isEmpty) {
+                                if (nomController.text.trim().isEmpty ||
+                                    telephoneController.text.trim().isEmpty ||
+                                    adresseController.text.trim().isEmpty ||
+                                    communeController.text.trim().isEmpty) {
                                   _showError(
                                     'Veuillez remplir tous les champs obligatoires',
                                   );
                                   return;
                                 }
-                                setSheetState(() => _isSubmitting = true);
+                                setSheetState(() => isSubmitting = true);
                                 try {
                                   final result = await _orderService
                                       .createOrder(
                                         items: _cart!.items,
-                                        nom: _nomController.text.trim(),
-                                        telephone: _telephoneController.text
+                                        nom: nomController.text.trim(),
+                                        telephone: telephoneController.text
                                             .trim(),
-                                        adresse: _adresseController.text.trim(),
+                                        adresse: adresseController.text.trim(),
                                         email:
-                                            _emailController.text
+                                            emailController.text
                                                 .trim()
                                                 .isNotEmpty
-                                            ? _emailController.text.trim()
+                                            ? emailController.text.trim()
                                             : null,
                                         ville:
-                                            _villeController.text
+                                            villeController.text
                                                 .trim()
                                                 .isNotEmpty
-                                            ? _villeController.text.trim()
+                                            ? villeController.text.trim()
                                             : null,
                                         pays:
-                                            _paysController.text
+                                            paysController.text
                                                 .trim()
                                                 .isNotEmpty
-                                            ? _paysController.text.trim()
+                                            ? paysController.text.trim()
                                             : null,
-                                        commune: _communeController.text.trim(),
-                                        typeLivraison: _typeLivraison,
-                                        prixLivraison: _prixLivraison,
+                                        commune: communeController.text.trim(),
+                                        typeLivraison: typeLivraison,
+                                        prixLivraison: prixLivraison,
                                         ecole:
-                                            _ecoleController.text
+                                            ecoleController.text
                                                 .trim()
                                                 .isNotEmpty
-                                            ? _ecoleController.text.trim()
+                                            ? ecoleController.text.trim()
                                             : null,
                                         eleveId:
-                                            _eleveIdController.text
+                                            eleveIdController.text
                                                 .trim()
                                                 .isNotEmpty
-                                            ? _eleveIdController.text.trim()
+                                            ? eleveIdController.text.trim()
                                             : null,
                                       );
                                   Navigator.pop(context);
@@ -1185,7 +1187,7 @@ class _CartScreenState extends State<CartScreen>
                                 } catch (e) {
                                   _showError('Erreur lors de la commande: $e');
                                 } finally {
-                                  setSheetState(() => _isSubmitting = false);
+                                  setSheetState(() => isSubmitting = false);
                                 }
                               },
                       ),
@@ -1520,7 +1522,7 @@ class _CartScreenState extends State<CartScreen>
       decoration: BoxDecoration(
         color: const Color(0xFFFFF0F0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.2)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

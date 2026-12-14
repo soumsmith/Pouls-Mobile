@@ -9,6 +9,16 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  # Ces dossiers contiennent des artefacts de build et des dépendances
+  # natives vendorisées (pas du code applicatif) ; les exclure évite de les
+  # analyser/réécrire et fait planter `dart fix` sur des fichiers en
+  # lecture seule.
+  exclude:
+    - build/**
+    - ios/Pods/**
+    - android/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

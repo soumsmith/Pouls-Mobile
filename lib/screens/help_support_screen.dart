@@ -6,7 +6,6 @@ import '../widgets/main_screen_wrapper.dart';
 import '../services/text_size_service.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
-import '../config/app_typography.dart';
 import 'add_child_screen.dart';
 import '../utils/auth_guard.dart';
 import 'pdf_viewer_screen.dart';
@@ -330,7 +329,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: color.withOpacity(0.1),
+                              color: color.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -551,7 +550,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: catColor.withOpacity(0.1),
+                  color: catColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -660,7 +659,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
-                                  color: color.withOpacity(0.1),
+                                  color: color.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Icon(
@@ -851,7 +850,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(

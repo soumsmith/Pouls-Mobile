@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:parents_responsable/widgets/bottom_sheets/reusable_bottom_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:parents_responsable/config/app_colors.dart';
@@ -15,21 +16,14 @@ import 'package:parents_responsable/widgets/custom_text_field.dart';
 import 'package:parents_responsable/widgets/image_menu_card.dart';
 import 'package:parents_responsable/widgets/image_menu_card_external_title.dart';
 import 'package:parents_responsable/widgets/establishment_action_cards.dart';
-import 'package:parents_responsable/widgets/bottom_nav.dart';
-import 'package:parents_responsable/widgets/bottom_sheet_menu.dart';
 import '../widgets/search_bar_widget.dart';
-import '../widgets/feedback_state_widget.dart';
 import '../utils/notification_helper.dart';
-import 'dart:developer' as developer;
 import '../models/ecole.dart';
 import '../models/ecole_detail.dart';
 import '../models/blog.dart';
 import 'package:parents_responsable/utils/app_http.dart' as http;
 import 'dart:convert';
 import '../config/app_config.dart';
-import '../models/event.dart';
-import '../models/avis.dart';
-import '../widgets/bottom_sheets/school_event_bottom_sheet.dart';
 import 'all_events_screen.dart';
 import 'all_blogs_screen.dart';
 import 'gallery_screen.dart';
@@ -42,49 +36,23 @@ import 'all_visite_guidee_videos_screen.dart';
 import 'integration_conditions_screen.dart';
 import '../services/inscription_api_service.dart' as inscription_api;
 import '../services/scolarite_service.dart';
-import '../models/fee.dart';
 import '../models/scolarite.dart';
 import '../models/niveau.dart';
-import '../models/user.dart';
-import '../models/child.dart';
-import '../models/message.dart';
-import '../models/conversation.dart';
 import '../models/group_message.dart';
-import '../models/order.dart';
-import '../models/cart_item.dart';
-import '../models/product.dart';
-import '../models/student_scolarite.dart';
-import '../models/student_message.dart';
-import '../models/student_timetable.dart';
-import '../models/timetable_entry.dart';
-import '../models/parent_suggestion.dart';
-import '../models/lieu_livraison.dart';
-import '../models/school_supply.dart';
-import '../models/place_reservation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../widgets/scroll_to_top_fab.dart';
-import '../models/classe.dart';
-import '../models/matiere.dart';
-import '../models/eleve.dart';
-import '../models/periode.dart';
-import '../models/note.dart';
-import '../models/note_api.dart';
-import '../models/note_classe_dto.dart';
-import '../models/annee_scolaire.dart';
 import '../models/visite_guidee_video.dart';
 import '../services/visite_guidee_service.dart';
 import '../models/coulisse_excellence.dart';
 import '../services/coulisse_excellence_service.dart';
 import 'coulisse_video_feed_screen.dart';
-import '../models/access_log.dart';
 import '../services/text_size_service.dart';
 import '../services/ecole_api_service.dart';
 import '../services/theme_service.dart';
 import '../services/blog_service.dart';
 import '../services/event_service.dart';
 import '../services/avis_service.dart';
-import '../services/scolarite_service.dart';
 import '../services/niveau_service.dart';
 import '../services/recommendation_service.dart';
 import '../services/auth_service.dart';
@@ -93,15 +61,8 @@ import '../services/database_service.dart';
 import '../services/testimonial_service.dart';
 import '../services/integration_request_service.dart';
 import '../widgets/main_screen_wrapper.dart';
-import '../main.dart' show navigatorKey;
-import '../widgets/custom_text_field.dart';
-import '../widgets/share_button.dart';
-import '../widgets/bottom_sheets/sponsorship_bottom_sheet.dart';
-import '../widgets/bottom_sheets/integration_bottom_sheet.dart';
-import '../widgets/bottom_sheets/scolarite_bottom_sheet.dart';
 import '../widgets/bottom_sheets/kits_bottom_sheet.dart';
 import '../widgets/bottom_sheets/rating_bottom_sheet.dart';
-import '../widgets/bottom_sheets/bottom_sheet_header.dart';
 import '../widgets/section_header_widget.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import '../widgets/components/section_row.dart';
@@ -109,8 +70,6 @@ import '../widgets/bottom_fade_gradient.dart';
 import '../widgets/components/bottom_spacer.dart';
 import '../widgets/see_more_card.dart';
 import '../utils/image_helper.dart';
-import '../config/app_typography.dart';
-import 'all_events_screen.dart';
 import '../services/group_message_service.dart';
 import '../services/echeance_service.dart';
 import '../models/echeance_notification.dart';
@@ -165,7 +124,7 @@ class _DateInputFormatter extends TextInputFormatter {
     // Insertion automatique des séparateurs
     if (text.length >= 2 && !text.contains('/')) {
       // Après 2 chiffres, ajouter le premier séparateur
-      text = text.substring(0, 2) + '/' + text.substring(2);
+      text = '${text.substring(0, 2)}/${text.substring(2)}';
     }
 
     if (text.length >= 5 && text.indexOf('/', text.indexOf('/') + 1) == -1) {
@@ -176,11 +135,7 @@ class _DateInputFormatter extends TextInputFormatter {
         String monthYear = text.substring(firstSlash + 1);
         if (monthYear.length >= 2) {
           text =
-              day +
-              '/' +
-              monthYear.substring(0, 2) +
-              '/' +
-              monthYear.substring(2);
+              '$day/${monthYear.substring(0, 2)}/${monthYear.substring(2)}';
         }
       }
     }
@@ -283,7 +238,7 @@ const _kActions = <String, _ActionDef>{
     icon: Icons.grade_rounded,
     label: 'Avis & commentaire',
     subtitle: 'Donner un avis',
-    color: const Color(0xFFF59E0B),
+    color: Color(0xFFF59E0B),
     imagePath: 'assets/images/icons/note-avis.png',
   ),
   'consult_requests': _ActionDef(
@@ -386,8 +341,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
   String? _resultatsScolairesError;
 
   // form state
-  String _selectedSexe = 'M';
-  String _selectedStatutAff = 'Affecté';
+  final String _selectedSexe = 'M';
+  final String _selectedStatutAff = 'Affecté';
   String _searchQuery = '';
   bool _isSearchingScolarite = false;
   String? _expandedBranche;
@@ -458,10 +413,10 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
   final TextEditingController _matriculeController = TextEditingController();
 
   // Recommendation error states
-  bool _parentNomError = false;
-  bool _parentPrenomError = false;
-  bool _parentTelephoneError = false;
-  bool _recommandationEmailError = false;
+  final bool _parentNomError = false;
+  final bool _parentPrenomError = false;
+  final bool _parentTelephoneError = false;
+  final bool _recommandationEmailError = false;
   // File upload variables
   String? _bulletinFile;
   String? _certificatVaccinationFile;
@@ -981,15 +936,15 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       ]);
       setState(() {
         if (_blogsError == null) {
-          _blogs = results[0] as List<Map<String, dynamic>>;
+          _blogs = results[0];
           _isLoadingBlogs = false;
         }
         if (_eventsError == null) {
-          _schoolEvents = results[1] as List<Map<String, dynamic>>;
+          _schoolEvents = results[1];
           _isLoadingEvents = false;
         }
         if (_avisError == null) {
-          _avis = results[2] as List<Map<String, dynamic>>;
+          _avis = results[2];
           _isLoadingAvis = false;
         }
       });
@@ -1128,8 +1083,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withOpacity(0.08)
-                    : Colors.grey.withOpacity(0.1),
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -1422,11 +1377,13 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                       context,
                                     ),
                                   ),
-                                  child: logo != null && logo!.isNotEmpty
-                                      ? Image.network(
-                                          logo!,
+                                  child: logo != null && logo.isNotEmpty
+                                      ? CachedNetworkImage(
+                                          imageUrl: logo,
                                           fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
+                                          memCacheWidth: 160,
+                                          memCacheHeight: 160,
+                                          errorWidget: (_, _, _) =>
                                               _buildLogoFallback(
                                                 establishmentName,
                                                 typeColor,
@@ -1507,7 +1464,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 if (annee != null)
                                   _buildStatChip(
                                     icon: Icons.schedule_rounded,
-                                    value: annee!,
+                                    value: annee,
                                     label: 'Année',
                                   ),
                                 _buildStatChip(
@@ -1594,13 +1551,13 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
 
                         // Langue (si dispo)
                         if (programmelangue != null &&
-                            programmelangue!.isNotEmpty)
+                            programmelangue.isNotEmpty)
                           _buildInfoPillRow(
                             icon: Icons.language_rounded,
                             iconColor: const Color(0xFFA855F7),
                             iconBgColor: const Color(0xFFFAF5FF),
                             label: 'Langue & Programme',
-                            value: programmelangue!,
+                            value: programmelangue,
                             isDark: isDark,
                           ),
 
@@ -1612,7 +1569,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                             iconBgColor: const Color(0xFFFFF7ED),
                             label: 'Pré-inscription',
                             value:
-                                '${_formatDate(debutPreinscrit!)} -> ${_formatDate(finPreinscrit!)}',
+                                '${_formatDate(debutPreinscrit)} -> ${_formatDate(finPreinscrit)}',
                             isDark: isDark,
                           ),
 
@@ -1624,7 +1581,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                             iconBgColor: const Color(0xFFFFF7ED),
                             label: "Période d'inscription",
                             value:
-                                '${_formatDate(debutInscrit!)} -> ${_formatDate(finInscrit!)}',
+                                '${_formatDate(debutInscrit)} -> ${_formatDate(finInscrit)}',
                             isDark: isDark,
                             trailingWidget: Container(
                               padding: const EdgeInsets.symmetric(
@@ -1656,7 +1613,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
 
                         // Réservation
                         if (montantReservation != null &&
-                            montantReservation! > 0)
+                            montantReservation > 0)
                           _buildInfoPillRow(
                             icon: Icons.event_seat_rounded,
                             iconColor: const Color(0xFF3B82F6),
@@ -1683,7 +1640,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 ),
                               ),
                               child: Text(
-                                'Montant autorisé = ${montantReservation!.toStringAsFixed(0)} XOF',
+                                'Montant autorisé = ${montantReservation.toStringAsFixed(0)} XOF',
                                 style: const TextStyle(
                                   color: Color(0xFF1E40AF),
                                   fontSize: 10,
@@ -1848,7 +1805,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   ],
                 ),
               ),
-              if (trailingWidget != null) trailingWidget,
+              ?trailingWidget,
             ],
           ),
         ),
@@ -2167,11 +2124,11 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                   ),
 
                                 // Téléphone si disponible
-                                if (telephone != null && telephone!.isNotEmpty)
+                                if (telephone != null && telephone.isNotEmpty)
                                   _buildInfoRow(
                                     context: context,
                                     icon: Icons.phone_rounded,
-                                    text: telephone!,
+                                    text: telephone,
                                     color: Colors.green,
                                   ),
 
@@ -2203,7 +2160,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                   ),
 
                                 // Test d'entrée si disponible
-                                if (testEntree != null && testEntree! > 0)
+                                if (testEntree != null && testEntree > 0)
                                   _buildInfoRow(
                                     context: context,
                                     icon: Icons.quiz_rounded,
@@ -2219,19 +2176,19 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                     context: context,
                                     icon: Icons.bookmark_rounded,
                                     text:
-                                        'Réservation: ${_formatDate(debutReservation!)} - ${_formatDate(finReservation!)}',
+                                        'Réservation: ${_formatDate(debutReservation)} - ${_formatDate(finReservation)}',
                                     color: Colors.purple,
                                   ),
                                 ],
 
                                 // Frais de réservation si disponible
                                 if (montantReservation != null &&
-                                    montantReservation! > 0)
+                                    montantReservation > 0)
                                   _buildInfoRow(
                                     context: context,
                                     icon: Icons.payments_rounded,
                                     text:
-                                        'Frais réservation: ${_formatCurrency(montantReservation!)}',
+                                        'Frais réservation: ${_formatCurrency(montantReservation)}',
                                     color: Colors.green,
                                   ),
 
@@ -2400,9 +2357,9 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
     decoration: BoxDecoration(
       gradient: LinearGradient(
         colors: [
-          color.withOpacity(0.8),
-          color.withOpacity(0.6),
-          color.withOpacity(0.4),
+          color.withValues(alpha: 0.8),
+          color.withValues(alpha: 0.6),
+          color.withValues(alpha: 0.4),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -2412,7 +2369,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       children: [
         // Pattern décoratif
         Positioned.fill(
-          child: CustomPaint(painter: _PatternPainter(color.withOpacity(0.1))),
+          child: CustomPaint(painter: _PatternPainter(color.withValues(alpha: 0.1))),
         ),
         // Icône centrale
         Center(
@@ -2420,12 +2377,12 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(
                 AppDimensions.getLargeCardBorderRadius(context),
               ),
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 width: 2,
               ),
             ),
@@ -2459,7 +2416,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         border: Border.all(
           color: isDark
               ? const Color(0xFF3A3A3A)
-              : Colors.grey.withOpacity(0.15),
+              : Colors.grey.withValues(alpha: 0.15),
           width: 1,
         ),
         boxShadow: AppDimensions.getCustomShadow(
@@ -2564,7 +2521,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
     width: double.infinity,
     decoration: BoxDecoration(
       gradient: LinearGradient(
-        colors: [color, color.withOpacity(0.6)],
+        colors: [color, color.withValues(alpha: 0.6)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -2614,7 +2571,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             onTap: () => _showActionBottomSheet(actions[i], def),
             actionText: def.subtitle,
             actionTextColor: Colors.black,
-            backgroundColor: def.color.withOpacity(0.1),
+            backgroundColor: def.color.withValues(alpha: 0.1),
             textColor: isDark
                 ? Colors.white
                 : AppColors.screenTextPrimaryThemed(context),
@@ -3032,6 +2989,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
     VisiteGuideeVideo video,
   ) {
     return {
+      'video': video,
       'title': video.displayTitle.isNotEmpty
           ? video.displayTitle
           : 'Visite Guidée',
@@ -3063,8 +3021,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
   // Gérer l'action sur une visite guidée (lire la vidéo)
   void _handleVisiteGuideeAction(Map<String, dynamic> schoolData) {
     // Trouver la vidéo correspondante dans la liste
-    final videoIndex = _visiteGuideeVideos.indexWhere(
-      (video) => video.displayTitle == schoolData['title'] as String,
+    final videoIndex = _visiteGuideeVideos.indexOf(
+      schoolData['video'] as VisiteGuideeVideo,
     );
 
     if (videoIndex != -1) {
@@ -3259,6 +3217,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         (video.id % 3) == 0; // 1 chance sur 3 d'afficher la localisation
 
     return {
+      'video': video,
       'title': video.titre.isNotEmpty ? video.titre : 'École Excellence',
       'subtitle': video.description.isNotEmpty
           ? video.description
@@ -3290,8 +3249,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
   // Gérer l'action sur une école (lire la vidéo)
   void _handleSchoolAction(Map<String, dynamic> schoolData) {
     // Trouver la vidéo correspondante dans la liste
-    final videoIndex = _coulisseExcellenceVideos.indexWhere(
-      (video) => video.titre == schoolData['title'] as String,
+    final videoIndex = _coulisseExcellenceVideos.indexOf(
+      schoolData['video'] as CoulisseExcellence,
     );
 
     if (videoIndex != -1) {
@@ -3507,7 +3466,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           behavior: HitTestBehavior.opaque,
           child: ValueListenableBuilder<int>(
             valueListenable: _avisNotifier,
-            builder: (context, _, __) {
+            builder: (context, _, _) {
               return ReusableBottomSheet(
                 title: def.label,
                 subtitle: def.subtitle,
@@ -3740,7 +3699,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 loaderColor: AppColors.screenOrange,
                 size: 56.0,
                 showBackground: true,
-                backgroundColor: Colors.white.withOpacity(0.9),
+                backgroundColor: Colors.white.withValues(alpha: 0.9),
               ),
             );
 
@@ -3898,7 +3857,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(
                 AppDimensions.getMediumCardBorderRadius(context),
               ),
@@ -3978,7 +3937,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 buttonIsLight: true,
               )
             else
-              ...snapshot.data!.map((blog) => _buildBlogCard(blog)).toList(),
+              ...snapshot.data!.map((blog) => _buildBlogCard(blog)),
           ],
         );
       },
@@ -4017,12 +3976,12 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(20),
                 ),
-                child: Image.network(
-                  imageUrl,
+                child: CachedNetworkImage(
+                  imageUrl: imageUrl,
                   width: double.infinity,
                   height: 180,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
+                  errorWidget: (context, url, error) {
                     return Container(
                       width: double.infinity,
                       height: 180,
@@ -4040,8 +3999,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                       ),
                     );
                   },
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
+                  placeholder: (context, url) {
                     return Container(
                       width: double.infinity,
                       height: 180,
@@ -4066,7 +4024,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                     top: Radius.circular(20),
                   ),
                   gradient: LinearGradient(
-                    colors: [color.withOpacity(0.8), color.withOpacity(0.4)],
+                    colors: [color.withValues(alpha: 0.8), color.withValues(alpha: 0.4)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -4092,7 +4050,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.getSmallCardBorderRadius(context),
                           ),
@@ -4199,7 +4157,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                             horizontal: 16,
                             vertical: 8,
                           ),
-                          backgroundColor: color.withOpacity(0.08),
+                          backgroundColor: color.withValues(alpha: 0.08),
                           foregroundColor: color,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
@@ -4363,7 +4321,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 niveauxMap,
                 headerColor,
               );
-            }).toList(),
+            }),
             const SizedBox(height: 70),
           ],
         );
@@ -4391,7 +4349,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: headerColor.withOpacity(0.1),
+              color: headerColor.withValues(alpha: 0.1),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(12),
               ),
@@ -4699,12 +4657,12 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.screenOrange.withOpacity(0.1),
+                          color: AppColors.screenOrange.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.getMediumCardBorderRadius(context),
                           ),
                           border: Border.all(
-                            color: AppColors.screenOrange.withOpacity(0.3),
+                            color: AppColors.screenOrange.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
@@ -4803,12 +4761,12 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 child: Stack(
                   children: [
                     imageUrl != null
-                        ? Image.network(
-                            imageUrl,
+                        ? CachedNetworkImage(
+                            imageUrl: imageUrl,
                             fit: BoxFit.cover,
                             width: AppDimensions.getEventImageSize(context),
                             height: AppDimensions.getEventImageSize(context),
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorWidget: (_, _, _) => const Icon(
                               Icons.image_not_supported_outlined,
                               color: Color(0xFFCCCCCC),
                               size: 30,
@@ -4820,14 +4778,14 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  color.withOpacity(0.85),
-                                  color.withOpacity(0.45),
+                                  color.withValues(alpha: 0.85),
+                                  color.withValues(alpha: 0.45),
                                 ],
                               ),
                             ),
                             child: Icon(
                               event['icon'] as IconData? ?? Icons.event_rounded,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               size: 30,
                             ),
                           ),
@@ -4899,7 +4857,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.10),
+                          color: color.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.getSmallCardBorderRadius(context),
                           ),
@@ -4946,7 +4904,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.10),
+                          color: color.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.getIconContainerBorderRadius(context),
                           ),
@@ -5237,8 +5195,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           child: ChoiceChip(
                             label: Text(lbl),
                             selected: isSelected,
-                            selectedColor: AppColors.screenOrange.withOpacity(
-                              0.2,
+                            selectedColor: AppColors.screenOrange.withValues(
+                              alpha: 0.2,
                             ),
                             backgroundColor: AppColors.screenSurfaceThemed(
                               context,
@@ -5326,7 +5284,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                     size: 48,
                     color: AppColors.screenTextSecondaryThemed(
                       context,
-                    ).withOpacity(0.5),
+                    ).withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -5472,7 +5430,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           },
                         ),
                       )
-                      .toList(),
+                      ,
                   const SizedBox(height: 70),
                 ],
               );
@@ -5603,7 +5561,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           );
                         }
                         if (ecol > 0) {
-                          if (items.isNotEmpty)
+                          if (items.isNotEmpty) {
                             items.add(
                               Container(
                                 width: 1,
@@ -5611,6 +5569,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 color: AppColors.screenDivider,
                               ),
                             );
+                          }
                           items.add(
                             Expanded(
                               child: _buildTotalItem(
@@ -5623,7 +5582,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           );
                         }
                         if (naff > 0) {
-                          if (items.isNotEmpty)
+                          if (items.isNotEmpty) {
                             items.add(
                               Container(
                                 width: 1,
@@ -5631,6 +5590,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 color: AppColors.screenDivider,
                               ),
                             );
+                          }
                           items.add(
                             Expanded(
                               child: _buildTotalItem(
@@ -5723,7 +5683,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           label,
           style: TextStyle(
             fontSize: 10,
-            color: color.withOpacity(0.8),
+            color: color.withValues(alpha: 0.8),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -5756,9 +5716,9 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.08),
+            color: color.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -5774,7 +5734,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -5806,11 +5766,11 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   ),
                 ),
               ),
-              ...entry.value.map((s) => _buildScolariteCard(s, color)).toList(),
+              ...entry.value.map((s) => _buildScolariteCard(s, color)),
               const SizedBox(height: 8),
             ],
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -5829,7 +5789,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
@@ -5858,7 +5818,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(
               AppDimensions.getIconContainerBorderRadius(context),
             ),
@@ -5884,7 +5844,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         return Icon(
           index < rating ? Icons.star : Icons.star_border,
           size: size,
-          color: index < rating ? color : color.withOpacity(0.3),
+          color: index < rating ? color : color.withValues(alpha: 0.3),
         );
       }),
     );
@@ -5912,7 +5872,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(
                       AppDimensions.getMediumCardBorderRadius(context),
                     ),
@@ -5974,12 +5934,12 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                             borderRadius: BorderRadius.circular(
                               AppDimensions.getSmallCardBorderRadius(context),
                             ),
-                            child: Image.network(
-                              avi['image'] as String,
+                            child: CachedNetworkImage(
+                              imageUrl: avi['image'] as String,
                               width: double.infinity,
                               height: 180,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
+                              errorWidget: (context, url, error) {
                                 return Container(
                                   width: double.infinity,
                                   height: 180,
@@ -5997,23 +5957,21 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                   ),
                                 );
                               },
-                              loadingBuilder:
-                                  (context, child, loadingProgress) {
-                                    if (loadingProgress == null) return child;
-                                    return Container(
-                                      width: double.infinity,
-                                      height: 180,
-                                      color: isDark
-                                          ? const Color(0xFF2A2A2A)
-                                          : AppColors.screenCard,
-                                      child: Center(
-                                        child: CircularProgressIndicator(
-                                          color: AppColors.screenOrange,
-                                          strokeWidth: 2,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                              placeholder: (context, url) {
+                                return Container(
+                                  width: double.infinity,
+                                  height: 180,
+                                  color: isDark
+                                      ? const Color(0xFF2A2A2A)
+                                      : AppColors.screenCard,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.screenOrange,
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -6054,7 +6012,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       builder: (dialogContext) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -6212,7 +6170,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           items: items
               .map(
                 (i) => DropdownMenuItem(
@@ -6347,7 +6305,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
   // Helper pour obtenir la couleur de l'école
   Color _getSchoolColor() {
     // Adapter selon votre logique de couleur
-    switch (widget.ecole.type?.toLowerCase()) {
+    switch (widget.ecole.type.toLowerCase()) {
       case 'primaire':
         return AppColors.screenOrange;
       case 'collège':
@@ -6431,7 +6389,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             height: 32,
             margin: const EdgeInsets.only(right: 8, bottom: 2),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.school_outlined, size: 16, color: color),
@@ -6796,7 +6754,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isExpanded
-                ? AppColors.screenOrange.withOpacity(0.4)
+                ? AppColors.screenOrange.withValues(alpha: 0.4)
                 : Colors.transparent,
             width: isExpanded ? 1.5 : 1,
           ),
@@ -6811,7 +6769,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.screenOrange.withOpacity(0.1),
+                    color: AppColors.screenOrange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -6937,7 +6895,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                                 _ecoleDetail
                                             ?.data
                                             .numautorisation
-                                            ?.isNotEmpty ==
+                                            .isNotEmpty ==
                                         true
                                     ? _ecoleDetail!.data.numautorisation
                                     : 'Non renseigné',
@@ -7097,7 +7055,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             decoration: BoxDecoration(
               color: AppColors.screenCard,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.red.withOpacity(0.2)),
+              border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
@@ -7149,7 +7107,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isExpanded
-                ? AppColors.screenOrange.withOpacity(0.4)
+                ? AppColors.screenOrange.withValues(alpha: 0.4)
                 : Colors.transparent,
             width: isExpanded ? 1.5 : 1,
           ),
@@ -7163,7 +7121,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.screenOrange.withOpacity(0.1),
+                    color: AppColors.screenOrange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -7221,7 +7179,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: AppColors.screenOrange.withOpacity(0.3),
+                              color: AppColors.screenOrange.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Center(
@@ -7315,7 +7273,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         decoration: BoxDecoration(
           color: AppColors.screenCardThemed(context),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withOpacity(0.2)),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
           boxShadow: AppDimensions.getLightShadow(context),
         ),
         child: Row(
@@ -7324,7 +7282,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 24),
@@ -7377,7 +7335,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         borderRadius: BorderRadius.circular(
           AppDimensions.getSmallCardBorderRadius(context),
         ),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
         boxShadow: AppDimensions.getLightShadow(context),
       ),
       child: Row(
@@ -7386,7 +7344,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 16),
@@ -7400,7 +7358,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   title,
                   style: TextStyle(
                     fontSize: _textSizeService.getScaledFontSize(9),
-                    color: color.withOpacity(0.8),
+                    color: color.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -7504,8 +7462,8 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.08)
-              : Colors.grey.withOpacity(0.12),
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.grey.withValues(alpha: 0.12),
         ),
         boxShadow: AppDimensions.getSettingsCardShadow(context),
       ),
@@ -7518,16 +7476,16 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: isDark
-                  ? AppColors.screenOrange.withOpacity(0.12)
-                  : AppColors.screenOrange.withOpacity(0.06),
+                  ? AppColors.screenOrange.withValues(alpha: 0.12)
+                  : AppColors.screenOrange.withValues(alpha: 0.06),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(11),
               ),
               border: Border(
                 bottom: BorderSide(
                   color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.grey.withOpacity(0.15),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.withValues(alpha: 0.15),
                   width: 1,
                 ),
               ),
@@ -7673,14 +7631,14 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF3B82F6).withOpacity(0.08),
-            const Color(0xFF3B82F6).withOpacity(0.03),
+            const Color(0xFF3B82F6).withValues(alpha: 0.08),
+            const Color(0xFF3B82F6).withValues(alpha: 0.03),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.15)),
+        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.15)),
         boxShadow: AppDimensions.getLightShadow(context),
       ),
       child: Column(
@@ -7734,10 +7692,10 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             const Color(0xFF3B82F6),
           ),
           const SizedBox(height: 8),
-          if (widget.ecole.telephone?.isNotEmpty == true) ...[
+          if (widget.ecole.telephone.isNotEmpty == true) ...[
             _buildContactInfoCard(
               'Téléphone',
-              widget.ecole.telephone!,
+              widget.ecole.telephone,
               Icons.phone_rounded,
               Colors.green,
             ),
@@ -7789,7 +7747,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       decoration: BoxDecoration(
         color: AppColors.screenCard,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.15)),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Row(
         children: [
@@ -7797,7 +7755,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 16),
@@ -7839,14 +7797,14 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.green.withOpacity(0.08),
-            Colors.green.withOpacity(0.03),
+            Colors.green.withValues(alpha: 0.08),
+            Colors.green.withValues(alpha: 0.03),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green.withOpacity(0.15)),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.15)),
         boxShadow: AppDimensions.getLightShadow(context),
       ),
       child: Column(
@@ -7937,7 +7895,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
       decoration: BoxDecoration(
         color: AppColors.screenCard,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.15)),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Row(
         children: [
@@ -7945,7 +7903,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 16),
@@ -7998,8 +7956,9 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
             ),
           );
         }
-        if (snapshot.hasError || !snapshot.hasData)
+        if (snapshot.hasError || !snapshot.hasData) {
           return const SizedBox.shrink();
+        }
         final detail = snapshot.data!;
         final data = detail.data;
         return Column(
@@ -8028,12 +7987,14 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                       borderRadius: BorderRadius.circular(
                         AppDimensions.getMediumCardBorderRadius(context),
                       ),
-                      child: Image.network(
-                        data.logo!,
+                      child: CachedNetworkImage(
+                        imageUrl: data.logo!,
                         width: 64,
                         height: 64,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        memCacheWidth: 128,
+                        memCacheHeight: 128,
+                        errorWidget: (_, _, _) => Container(
                           width: 64,
                           height: 64,
                           color: AppColors.screenSurface,
@@ -8110,10 +8071,9 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                 'Statut inscription',
                 data.inscriptionsatatus.toString(),
               ),
-              if (detail.client.effectif != null)
-                _infoDetailRow('Effectif', '${detail.client.effectif} élèves'),
+              _infoDetailRow('Effectif', '${detail.client.effectif} élèves'),
             ]),
-            if (data.montantReservation != null && data.montantReservation! > 0)
+            if (data.montantReservation > 0)
               _infoCard('Réservations', [
                 _infoDetailRow('Montant', '${data.montantReservation} FCFA'),
                 _infoDetailRow('Début', data.debutReservation ?? 'N/A'),
@@ -8575,7 +8535,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isExpanded
-                ? const Color(0xFF3B82F6).withOpacity(0.4)
+                ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
                 : Colors.transparent,
             width: isExpanded ? 1.5 : 1,
           ),
@@ -8590,7 +8550,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withOpacity(0.1),
+                    color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -8650,10 +8610,10 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                           const Color(0xFF3B82F6),
                         ),
                         const SizedBox(height: 8),
-                        if (widget.ecole.telephone?.isNotEmpty == true) ...[
+                        if (widget.ecole.telephone.isNotEmpty == true) ...[
                           _buildContactInfoCard(
                             'Téléphone',
-                            widget.ecole.telephone!,
+                            widget.ecole.telephone,
                             Icons.phone_rounded,
                             Colors.green,
                           ),
@@ -8715,7 +8675,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isExpanded
-                ? Colors.green.withOpacity(0.4)
+                ? Colors.green.withValues(alpha: 0.4)
                 : Colors.transparent,
             width: isExpanded ? 1.5 : 1,
           ),
@@ -8730,7 +8690,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -8829,7 +8789,7 @@ class _EstablishmentDetailScreenState extends State<EstablishmentDetailScreen>
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.purple.withOpacity(0.1),
+                color: Colors.purple.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -8998,7 +8958,7 @@ class _AnimatedPulseButtonState extends State<AnimatedPulseButton>
                     BoxShadow(
                       color: widget.isDark
                           ? Colors.black26
-                          : Colors.black.withOpacity(0.05),
+                          : Colors.black.withValues(alpha: 0.05),
                       blurRadius: 4,
                       spreadRadius: 1,
                     ),
@@ -9251,7 +9211,7 @@ class __ServicesComplementairesContentState
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: catColor.withOpacity(0.12),
+                          color: catColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(catIcon, color: catColor, size: 20),
@@ -9307,7 +9267,7 @@ class __ServicesComplementairesContentState
                                     width: 42,
                                     height: 42,
                                     decoration: BoxDecoration(
-                                      color: catColor.withOpacity(0.1),
+                                      color: catColor.withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Icon(
@@ -9343,7 +9303,7 @@ class __ServicesComplementairesContentState
                                                 vertical: 3,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: catColor.withOpacity(0.1),
+                                                color: catColor.withValues(alpha: 0.1),
                                                 borderRadius:
                                                     BorderRadius.circular(6),
                                               ),
@@ -9406,13 +9366,13 @@ class __ServicesComplementairesContentState
                               height: 1,
                               thickness: 1,
                               color: AppColors.screenTextSecondaryThemed(context)
-                                  .withOpacity(0.1),
+                                  .withValues(alpha: 0.1),
                             ),
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: catColor.withOpacity(0.03),
+                                color: catColor.withValues(alpha: 0.03),
                                 borderRadius: const BorderRadius.only(
                                   bottomLeft: Radius.circular(14),
                                   bottomRight: Radius.circular(14),
@@ -9495,7 +9455,7 @@ class __ServicesComplementairesContentState
                                             color: AppColors
                                                 .screenTextSecondaryThemed(
                                               context,
-                                            ).withOpacity(0.1),
+                                            ).withValues(alpha: 0.1),
                                           ),
                                         ),
                                         child: Row(
@@ -9503,7 +9463,7 @@ class __ServicesComplementairesContentState
                                             Icon(
                                               Icons.event_note_rounded,
                                               size: 18,
-                                              color: catColor.withOpacity(0.8),
+                                              color: catColor.withValues(alpha: 0.8),
                                             ),
                                             const SizedBox(width: 10),
                                             Expanded(
@@ -9569,7 +9529,7 @@ class __ServicesComplementairesContentState
                                           ],
                                         ),
                                       );
-                                    }).toList(),
+                                    }),
                                 ],
                               ),
                             ),
@@ -9577,11 +9537,11 @@ class __ServicesComplementairesContentState
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             );
-          }).toList(),
+          }),
         const SizedBox(height: 20),
       ],
     );

@@ -116,7 +116,7 @@ class AccessLog {
     if (!isLate) return 'À l\'heure';
     if (delay != null) {
       final minutes = delay!.inMinutes;
-      return 'Retard: ${minutes} min';
+      return 'Retard: $minutes min';
     }
     return 'En retard';
   }

@@ -24,16 +24,11 @@ dependencies:
   
   # Responsive design
   flutter_screenutil: ^5.9.0
-  device_info_plus: ^10.1.0
 
   record: ^6.2.0          # Enregistrement audio natif
   path_provider: ^2.1.2
   #just_audio: ^0.9.40     # Lecture audio
   audioplayers: ^5.2.1
-  # Transcodage audio à la volée (ex: WebM/Opus -> M4A/AAC, illisible
-  # nativement par AVFoundation sur iOS). Variante "audio" uniquement
-  # (sans codecs vidéo) pour limiter la taille de l'app.
-  ffmpeg_kit_flutter_new_audio: ^2.5.2
 
   syncfusion_flutter_pdfviewer: ^27.1.48
 
@@ -42,6 +37,7 @@ dependencies:
   
   # Storage
   shared_preferences: ^2.2.2
+  flutter_secure_storage: ^9.2.2
 
   http: ^1.6.0
   

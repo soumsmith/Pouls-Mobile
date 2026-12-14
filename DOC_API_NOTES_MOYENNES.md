@@ -34,10 +34,15 @@ Authentification par **compte de service** (pas de login par élève/parent) :
 POST /api/v1/auth/login
 Content-Type: application/json
 
-{ "email": "admin-koffi@pedagogie.pouls-scolaire.net", "password": "admin!Pedago!2026" }
+{ "email": "<voir gestionnaire de secrets>", "password": "<voir gestionnaire de secrets>" }
 ```
 
-Ce compte est celui déjà utilisé par l'application mobile (`AppConfig.PEDAGOGIE_AUTH_EMAIL`/`PEDAGOGIE_AUTH_PASSWORD`) — un compte de service unique, commun à toutes les requêtes de l'API de consultation, pas un compte par élève/parent.
+Ce compte est celui déjà utilisé par l'application mobile (`AppConfig.PEDAGOGIE_AUTH_EMAIL`/`PEDAGOGIE_AUTH_PASSWORD`, fournis au build via `--dart-define`, voir README.md) — un compte de service unique, commun à toutes les requêtes de l'API de consultation, pas un compte par élève/parent.
+
+**⚠️ Les identifiants réels de ce compte ont été retirés de ce document le
+2026-12-14 (ils y étaient en clair). Comme ils ont circulé en clair dans le
+code et ce fichier, ce mot de passe doit être considéré comme compromis et
+changé par l'équipe backend.**
 
 Réponse :
 ```json

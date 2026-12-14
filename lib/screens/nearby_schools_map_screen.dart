@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/rounded_content.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
@@ -189,7 +190,7 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
     return Scaffold(
       backgroundColor: AppColors.screenSurfaceThemed(context),
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
+        preferredSize: Size.fromHeight(56 + RoundedContent.lipHeight),
         child: const CustomSliverAppBar(
           title: 'Écoles à proximité',
           isSliver: false,
@@ -334,9 +335,9 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
                   point: searchCenter,
                   radius: _radiusKm * 1000,
                   useRadiusInMeter: true,
-                  color: AppColors.screenOrange.withOpacity(0.08),
+                  color: AppColors.screenOrange.withValues(alpha: 0.08),
                   borderStrokeWidth: 1.5,
-                  borderColor: AppColors.screenOrange.withOpacity(0.4),
+                  borderColor: AppColors.screenOrange.withValues(alpha: 0.4),
                 ),
               ],
             ),
@@ -462,7 +463,7 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.95),
+                color: Colors.red.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -491,7 +492,7 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.75),
+                color: Colors.black.withValues(alpha: 0.75),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
@@ -515,7 +516,7 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: _kRadiusOptionsKm.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
             final km = _kRadiusOptionsKm[index];
             final isSelected = km == _radiusKm;
@@ -593,7 +594,7 @@ class _NearbySchoolsMapScreenState extends State<NearbySchoolsMapScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppColors.screenOrange.withOpacity(0.12),
+                        color: AppColors.screenOrange.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(

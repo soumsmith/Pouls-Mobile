@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import 'sms_service.dart';
@@ -35,14 +36,16 @@ class AuthService {
   factory AuthService() => instance;
   AuthService._internal();
 
-  // Token stocké en mémoire (mock)
-  // TODO: Utiliser flutter_secure_storage pour stocker le token de manière sécurisée
   String? _token;
   User? _currentUser;
-  
+
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+
   // Clés pour le stockage persistant
   static const String _keyPhone = 'saved_phone';
   static const String _keyUser = 'saved_user';
+  // Le token lui-même vit dans _secureStorage (Keychain/Keystore) ; cette clé
+  // ne sert plus qu'à migrer les sessions enregistrées avant ce changement.
   static const String _keyToken = 'saved_token';
   
   // Coût d'un SMS OTP (en crédits)
@@ -289,6 +292,7 @@ class AuthService {
     await prefs.remove(_keyPhone);
     await prefs.remove(_keyUser);
     await prefs.remove(_keyToken);
+    await _secureStorage.delete(key: _keyToken);
   }
   
   /// Met à jour le niveau d'abonnement de l'utilisateur courant (utilisé par SubscriptionService)
@@ -306,20 +310,21 @@ class AuthService {
       print('❌ Impossible de sauvegarder la session: utilisateur ou token null');
       return;
     }
-    
+
     print('💾 Sauvegarde de la session...');
     print('   - Utilisateur: ${_currentUser!.firstName} ${_currentUser!.lastName}');
     print('   - Téléphone: ${_currentUser!.phone}');
-    print('   - Token: ${_token!.substring(0, 20)}...');
-    
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyPhone, _currentUser!.phone);
     await prefs.setString(_keyUser, json.encode(_currentUser!.toJson()));
-    await prefs.setString(_keyToken, _token!);
-    
+    // Supprime l'éventuel ancien token en clair (pré-migration vers le stockage sécurisé).
+    await prefs.remove(_keyToken);
+    await _secureStorage.write(key: _keyToken, value: _token!);
+
     print('✅ Session sauvegardée avec succès');
   }
-  
+
   /// Charge la session sauvegardée
   Future<bool> loadSavedSession() async {
     try {
@@ -327,12 +332,20 @@ class AuthService {
       final prefs = await SharedPreferences.getInstance();
       final savedPhone = prefs.getString(_keyPhone);
       final savedUserJson = prefs.getString(_keyUser);
-      final savedToken = prefs.getString(_keyToken);
-      
+      var savedToken = await _secureStorage.read(key: _keyToken);
+      if (savedToken == null) {
+        // Migration : session enregistrée avant le passage au stockage sécurisé.
+        savedToken = prefs.getString(_keyToken);
+        if (savedToken != null) {
+          await _secureStorage.write(key: _keyToken, value: savedToken);
+          await prefs.remove(_keyToken);
+        }
+      }
+
       print('📱 Téléphone sauvegardé: $savedPhone');
       print('🔑 Token sauvegardé: ${savedToken != null ? 'Oui' : 'Non'}');
       print('👤 Utilisateur sauvegardé: ${savedUserJson != null ? 'Oui' : 'Non'}');
-      
+
       if (savedPhone != null && savedToken != null) {
         // Essayer de charger depuis la base de données d'abord
         User? user = await DatabaseService.instance.getUserByPhone(savedPhone);

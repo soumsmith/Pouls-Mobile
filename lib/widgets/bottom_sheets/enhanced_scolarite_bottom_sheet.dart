@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../custom_loader.dart';
-import 'bottom_sheet_header.dart';
 import '../../models/student_scolarite.dart';
 import '../../services/theme_service.dart';
 import '../../services/text_size_service.dart';
@@ -38,7 +37,7 @@ class EnhancedScolariteBottomSheet extends StatefulWidget {
   final double? height;
 
   const EnhancedScolariteBottomSheet({
-    Key? key,
+    super.key,
     required this.childName,
     this.childMatricule,
     required this.scolariteEntries,
@@ -58,7 +57,7 @@ class EnhancedScolariteBottomSheet extends StatefulWidget {
     this.iconColor,
     this.iconData,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   State<EnhancedScolariteBottomSheet> createState() =>
@@ -220,7 +219,7 @@ class _EnhancedScolariteBottomSheetState
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _primaryColor.withOpacity(0.12),
+                      color: _primaryColor.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -266,7 +265,7 @@ class _EnhancedScolariteBottomSheetState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.12),
+                        color: Colors.green.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -368,7 +367,7 @@ class _EnhancedScolariteBottomSheetState
                               (paymentPercentage >= 100
                                       ? Colors.green
                                       : _primaryColor)
-                                  .withOpacity(0.12),
+                                  .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -402,9 +401,9 @@ class _EnhancedScolariteBottomSheetState
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: paymentPercentage >= 100
-                                ? [Colors.green.withOpacity(0.8), Colors.green]
+                                ? [Colors.green.withValues(alpha: 0.8), Colors.green]
                                 : [
-                                    _primaryColor.withOpacity(0.8),
+                                    _primaryColor.withValues(alpha: 0.8),
                                     _primaryColor,
                                   ],
                             begin: Alignment.centerLeft,
@@ -417,7 +416,7 @@ class _EnhancedScolariteBottomSheetState
                                   (paymentPercentage >= 100
                                           ? Colors.green
                                           : _primaryColor)
-                                      .withOpacity(0.3),
+                                      .withValues(alpha: 0.3),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -446,7 +445,7 @@ class _EnhancedScolariteBottomSheetState
             padding: const EdgeInsets.only(bottom: 14),
             child: _buildScolariteEntryCard(entry, isExpanded, index),
           );
-        }).toList(),
+        }),
         const BottomSpacer(),
       ],
     );
@@ -508,9 +507,9 @@ class _EnhancedScolariteBottomSheetState
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.07),
+        color: color.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.15), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
       ),
       child: Column(
         children: [
@@ -584,15 +583,15 @@ class _EnhancedScolariteBottomSheetState
         decoration: BoxDecoration(
           color: isExpanded
               ? (isOverdue
-                    ? Colors.red.withOpacity(isDarkMode ? 0.15 : 0.05)
-                    : Colors.green.withOpacity(isDarkMode ? 0.15 : 0.05))
+                    ? Colors.red.withValues(alpha: isDarkMode ? 0.15 : 0.05)
+                    : Colors.green.withValues(alpha: isDarkMode ? 0.15 : 0.05))
               : (isDarkMode ? const Color(0xFF1E1E2A) : Colors.white),
           borderRadius: BorderRadius.circular(20),
           border: isExpanded
               ? Border.all(
                   color: isOverdue
-                      ? Colors.red.withOpacity(0.8)
-                      : Colors.green.withOpacity(0.8),
+                      ? Colors.red.withValues(alpha: 0.8)
+                      : Colors.green.withValues(alpha: 0.8),
                   width: 1.2,
                 )
               : Border.all(color: Colors.transparent, width: 1.2),
@@ -633,7 +632,7 @@ class _EnhancedScolariteBottomSheetState
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.1),
+                            color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(

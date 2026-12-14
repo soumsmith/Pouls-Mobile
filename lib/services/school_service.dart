@@ -127,7 +127,7 @@ class SchoolService {
             await _cacheSchoolData();
 
             print(
-              '✅ Données de l\'école chargées et mises en cache: ${schoolName}',
+              '✅ Données de l\'école chargées et mises en cache: $schoolName',
             );
             return;
           } else {
@@ -176,7 +176,7 @@ class SchoolService {
 
       if (cachedData != null) {
         _schoolData = json.decode(cachedData) as Map<String, dynamic>;
-        print('✅ Données de l\'école chargées depuis le cache: ${schoolName}');
+        print('✅ Données de l\'école chargées depuis le cache: $schoolName');
         print('   📛 Nom: ${_schoolData!['libelle']}');
         print('   🔢 Code: ${_schoolData!['code']}');
       } else {
@@ -191,7 +191,7 @@ class SchoolService {
   Future<void> updateSchoolData(Map<String, dynamic> newSchoolData) async {
     _schoolData = Map<String, dynamic>.from(newSchoolData);
     await _cacheSchoolData();
-    print('✅ Données de l\'école mises à jour: ${schoolName}');
+    print('✅ Données de l\'école mises à jour: $schoolName');
   }
 
   /// Réinitialise les données de l'école

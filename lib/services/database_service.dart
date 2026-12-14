@@ -561,7 +561,7 @@ class DatabaseService {
   ) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final id = '${childId}_${matiereId}_${periodeId}_${anneeId}';
+    final id = '${childId}_${matiereId}_${periodeId}_$anneeId';
 
     await db.insert('notes_viewed', {
       'id': id,
@@ -581,7 +581,7 @@ class DatabaseService {
     int anneeId,
   ) async {
     final db = await database;
-    final id = '${childId}_${matiereId}_${periodeId}_${anneeId}';
+    final id = '${childId}_${matiereId}_${periodeId}_$anneeId';
 
     final maps = await db.query(
       'notes_viewed',

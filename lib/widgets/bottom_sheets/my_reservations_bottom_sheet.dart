@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../config/app_colors.dart';
 import '../../services/http_service.dart';
 import '../custom_loader.dart';
-import '../components/bottom_spacer.dart';
 import '../components/custom_error_state.dart';
 import 'reusable_bottom_sheet.dart';
 
@@ -10,10 +9,10 @@ class MyReservationsBottomSheet extends StatefulWidget {
   final String childName;
   final String matricule;
   const MyReservationsBottomSheet({
-    Key? key,
+    super.key,
     required this.childName,
     required this.matricule,
-  }) : super(key: key);
+  });
 
   static Future<void> show({
     required BuildContext context,
@@ -169,7 +168,7 @@ class _MyReservationsBottomSheetState extends State<MyReservationsBottomSheet> {
               gradient: LinearGradient(
                 colors: [
                   const Color(0xFF4CAF50),
-                  const Color(0xFF4CAF50).withOpacity(0.8),
+                  const Color(0xFF4CAF50).withValues(alpha: 0.8),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -177,7 +176,7 @@ class _MyReservationsBottomSheetState extends State<MyReservationsBottomSheet> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF4CAF50).withOpacity(0.3),
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -233,7 +232,7 @@ class _MyReservationsBottomSheetState extends State<MyReservationsBottomSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            ..._reservations.map((reservation) => _buildReservationCard(reservation, isDark)).toList(),
+            ..._reservations.map((reservation) => _buildReservationCard(reservation, isDark)),
           ],
           
         ],
@@ -262,7 +261,7 @@ class _MyReservationsBottomSheetState extends State<MyReservationsBottomSheet> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50).withOpacity(0.1),
+              color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 20),
@@ -306,7 +305,7 @@ class _MyReservationsBottomSheetState extends State<MyReservationsBottomSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50).withOpacity(0.1),
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(

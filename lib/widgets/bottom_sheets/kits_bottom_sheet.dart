@@ -4,10 +4,8 @@ import '../../services/theme_service.dart';
 import '../../services/text_size_service.dart';
 import '../../services/kits_service.dart';
 import '../../services/niveau_service.dart';
-import '../../config/app_colors.dart';
 import '../../config/app_dimensions.dart';
 import '../section_header_widget.dart';
-import '../components/bottom_spacer.dart';
 import '../components/custom_error_state.dart';
 import '../../models/niveau.dart';
 import 'reusable_bottom_sheet.dart';
@@ -19,12 +17,12 @@ class KitsBottomSheet extends StatefulWidget {
   final Color primaryColor;
 
   const KitsBottomSheet({
-    Key? key,
+    super.key,
     required this.schoolId,
     required this.schoolName,
     required this.niveaux,
     this.primaryColor = const Color(0xFF8B5CF6), // Violet par défaut
-  }) : super(key: key);
+  });
 
   @override
   State<KitsBottomSheet> createState() => _KitsBottomSheetState();
@@ -223,7 +221,7 @@ class _KitsBottomSheetState extends State<KitsBottomSheet> {
                       _fetchKitsForNiveau(niveau);
                     }
                   },
-                  selectedColor: widget.primaryColor.withOpacity(0.15),
+                  selectedColor: widget.primaryColor.withValues(alpha: 0.15),
                   backgroundColor: isDark ? const Color(0xFF1E1E2A) : const Color(0xFFF1F5F9),
                   labelStyle: TextStyle(
                     color: isSelected 
@@ -347,7 +345,7 @@ class _KitsBottomSheetState extends State<KitsBottomSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: widget.primaryColor.withOpacity(0.1),
+                    color: widget.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -416,7 +414,7 @@ class _KitsBottomSheetState extends State<KitsBottomSheet> {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

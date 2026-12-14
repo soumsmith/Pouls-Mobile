@@ -49,7 +49,7 @@ class CapsuleTabBar extends StatelessWidget implements PreferredSizeWidget {
           color: AppColors.screenOrange,
           boxShadow: [
             BoxShadow(
-              color: AppColors.screenOrange.withOpacity(0.25),
+              color: AppColors.screenOrange.withValues(alpha: 0.25),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),

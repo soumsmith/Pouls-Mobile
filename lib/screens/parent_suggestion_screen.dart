@@ -382,8 +382,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? Colors.black.withOpacity(0.2)
-                : Colors.black.withOpacity(0.03),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -480,8 +480,9 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
               ),
               items: items.map((item) {
                 String displayName;
-                if (item is SuggestionCategory) displayName = item.displayName;
-                else if (item is SuggestionType) displayName = item.displayName;
+                if (item is SuggestionCategory) {
+                  displayName = item.displayName;
+                } else if (item is SuggestionType) displayName = item.displayName;
                 else if (item is SuggestionPriority) displayName = item.displayName;
                 else if (item is SuggestionStatus) displayName = item.displayName;
                 else displayName = item.toString();
@@ -549,8 +550,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? Colors.black.withOpacity(0.2)
-                : Colors.black.withOpacity(0.03),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -580,10 +581,10 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(suggestion.status).withOpacity(0.1),
+                    color: _getStatusColor(suggestion.status).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _getStatusColor(suggestion.status).withOpacity(0.3),
+                      color: _getStatusColor(suggestion.status).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -655,7 +656,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getCategoryColor(suggestion.category).withOpacity(0.1),
+                    color: _getCategoryColor(suggestion.category).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -671,7 +672,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getPriorityColor(suggestion.priority).withOpacity(0.1),
+                    color: _getPriorityColor(suggestion.priority).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -699,7 +700,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                     color: AppColors.success,
                   ),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.success.withOpacity(0.1),
+                    backgroundColor: AppColors.success.withValues(alpha: 0.1),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
@@ -720,7 +721,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                     color: AppColors.error,
                   ),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.error.withOpacity(0.1),
+                    backgroundColor: AppColors.error.withValues(alpha: 0.1),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
@@ -765,8 +766,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -821,8 +822,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -876,7 +877,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
@@ -890,8 +891,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -944,7 +945,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
                       ),
                       );
 
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
@@ -980,8 +981,8 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -1300,7 +1301,7 @@ class _ParentSuggestionScreenState extends State<ParentSuggestionScreen>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

@@ -7,11 +7,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   cloud_firestore
   connectivity_plus
-  ffmpeg_kit_flutter_new_audio
   firebase_auth
   firebase_core
   firebase_storage
   flutter_inappwebview_windows
+  flutter_secure_storage_windows
   gal
   geolocator_windows
   permission_handler_windows

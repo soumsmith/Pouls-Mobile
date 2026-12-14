@@ -4,7 +4,6 @@ import '../models/place_reservation.dart';
 import '../services/place_reservation_service.dart';
 import '../services/theme_service.dart';
 import '../services/text_size_service.dart';
-import '../models/place_reservation.dart';
 import '../widgets/components/custom_error_state.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
@@ -387,8 +386,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? Colors.black.withOpacity(0.2)
-                : Colors.black.withOpacity(0.03),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -475,8 +474,9 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
               ),
               items: items.map((item) {
                 String displayName;
-                if (item is ReservationStatus) displayName = item.displayName;
-                else if (item is ReservationType) displayName = item.displayName;
+                if (item is ReservationStatus) {
+                  displayName = item.displayName;
+                } else if (item is ReservationType) displayName = item.displayName;
                 else displayName = item.toString();
                 
                 return DropdownMenuItem<T>(
@@ -664,8 +664,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? Colors.black.withOpacity(0.2)
-                : Colors.black.withOpacity(0.03),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -704,10 +704,10 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(reservation.status).withOpacity(0.1),
+                    color: _getStatusColor(reservation.status).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _getStatusColor(reservation.status).withOpacity(0.3),
+                      color: _getStatusColor(reservation.status).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -730,7 +730,7 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getTypeColor(reservation.type).withOpacity(0.1),
+                    color: _getTypeColor(reservation.type).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -944,8 +944,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? Colors.black.withOpacity(0.2)
-                : Colors.black.withOpacity(0.03),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -984,10 +984,10 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getAvailabilityStatusColor(availability.availabilityStatus).withOpacity(0.1),
+                    color: _getAvailabilityStatusColor(availability.availabilityStatus).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _getAvailabilityStatusColor(availability.availabilityStatus).withOpacity(0.3),
+                      color: _getAvailabilityStatusColor(availability.availabilityStatus).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -1162,8 +1162,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -1218,8 +1218,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -1265,8 +1265,8 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
               boxShadow: [
                 BoxShadow(
                   color: isDark 
-                      ? Colors.black.withOpacity(0.2)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.black.withValues(alpha: 0.2)
+                      : Colors.black.withValues(alpha: 0.03),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -1317,7 +1317,7 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
@@ -1405,7 +1405,7 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
                     const SizedBox(height: 16),
                     
                     DropdownButtonFormField<ReservationType>(
-                      value: selectedType,
+                      initialValue: selectedType,
                       decoration: const InputDecoration(
                         labelText: 'Type de réservation',
                         border: OutlineInputBorder(),
@@ -1493,7 +1493,7 @@ class _PlaceReservationScreenState extends State<PlaceReservationScreen>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

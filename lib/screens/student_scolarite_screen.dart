@@ -144,7 +144,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
                   _buildBody(isDark),
                   if (_isRefreshing)
                     Container(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       child: const CustomLoader(
                         message: 'Actualisation en cours...',
                         loaderColor: Colors.white,
@@ -252,7 +252,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -303,7 +303,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.1),
+                        color: Colors.red.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -322,7 +322,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
               Container(
                 height: 8,
                 decoration: BoxDecoration(
-                  color: AppColors.getBorderColor(isDark).withOpacity(0.3),
+                  color: AppColors.getBorderColor(isDark).withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: FractionallySizedBox(
@@ -347,7 +347,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: color?.withOpacity(0.1) ?? AppColors.getBorderColor(isDark).withOpacity(0.1),
+        color: color?.withValues(alpha: 0.1) ?? AppColors.getBorderColor(isDark).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -381,15 +381,15 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: entry.statusColor == 'green' 
-              ? Colors.green.withOpacity(0.3)
+              ? Colors.green.withValues(alpha: 0.3)
               : entry.statusColor == 'orange'
-                  ? Colors.orange.withOpacity(0.3)
-                  : Colors.red.withOpacity(0.3),
+                  ? Colors.orange.withValues(alpha: 0.3)
+                  : Colors.red.withValues(alpha: 0.3),
           width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -422,10 +422,10 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: entry.statusColor == 'green' 
-                            ? Colors.green.withOpacity(0.1)
+                            ? Colors.green.withValues(alpha: 0.1)
                             : entry.statusColor == 'orange'
-                                ? Colors.orange.withOpacity(0.1)
-                                : Colors.red.withOpacity(0.1),
+                                ? Colors.orange.withValues(alpha: 0.1)
+                                : Colors.red.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -519,7 +519,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          color: Colors.red.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -666,7 +666,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
               color: Colors.red,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 8,
                   offset: const Offset(0, -2),
                 ),
@@ -699,7 +699,7 @@ class _StudentScolariteScreenState extends State<StudentScolariteScreen>
                   onTap: () => overlayEntry.remove(),
                   child: Icon(
                     Icons.close,
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     size: 18,
                   ),
                 ),

@@ -290,7 +290,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: AppColors.screenOrange.withOpacity(0.2),
+                                color: AppColors.screenOrange.withValues(alpha: 0.2),
                                 width: 1,
                               ),
                             ),
@@ -436,8 +436,8 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: isPayed
-                                      ? AppColors.success.withOpacity(0.12)
-                                      : Colors.orange.withOpacity(0.12),
+                                      ? AppColors.success.withValues(alpha: 0.12)
+                                      : Colors.orange.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
                                     color: isPayed ? AppColors.success : Colors.orange,
@@ -472,9 +472,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                           },
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.red[600],
-                            backgroundColor: Colors.red[500]!.withOpacity(0.06),
+                            backgroundColor: Colors.red[500]!.withValues(alpha: 0.06),
                             side: BorderSide(
-                              color: Colors.red[500]!.withOpacity(0.2),
+                              color: Colors.red[500]!.withValues(alpha: 0.2),
                               width: 1,
                             ),
                             shape: RoundedRectangleBorder(
@@ -763,7 +763,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     return Container(
       width: 1,
       height: 36,
-      color: AppColors.getBorderColor(isDark).withOpacity(0.5),
+      color: AppColors.getBorderColor(isDark).withValues(alpha: 0.5),
     );
   }
 
@@ -841,7 +841,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
 
     if (isLocalPdf) {
       statusThemeColor = AppColors.primary;
-      badgeBgColor = isDark ? AppColors.primary.withOpacity(0.18) : AppColors.primary.withOpacity(0.1);
+      badgeBgColor = isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primary.withValues(alpha: 0.1);
       statusLabelText = 'Ouvrir PDF';
       statusIcon = Icons.picture_as_pdf_outlined;
     } else if (isValid) {
@@ -1022,7 +1022,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                         color: badgeBgColor,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: statusThemeColor.withOpacity(isDark ? 0.3 : 0.4),
+                          color: statusThemeColor.withValues(alpha: isDark ? 0.3 : 0.4),
                           width: 1,
                         ),
                       ),
@@ -1074,7 +1074,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                            color: Colors.red.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(

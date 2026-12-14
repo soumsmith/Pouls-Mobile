@@ -52,9 +52,9 @@ class AppLogService {
       data: {
         'method': method.toUpperCase(),
         'url': url,
-        if (statusCode != null) 'status_code': statusCode,
-        if (durationMs != null) 'duration_ms': durationMs,
-        if (error != null) 'error': error,
+        'status_code': ?statusCode,
+        'duration_ms': ?durationMs,
+        'error': ?error,
       },
     );
   }
@@ -73,7 +73,7 @@ class AppLogService {
       data: {
         'button_name': buttonName,
         'screen': screen,
-        if (details != null) 'details': details,
+        'details': ?details,
       },
     );
   }
@@ -89,7 +89,7 @@ class AppLogService {
       status: 'view',
       data: {
         'screen_name': screenName,
-        if (previousScreen != null) 'previous_screen': previousScreen,
+        'previous_screen': ?previousScreen,
       },
     );
   }
@@ -108,8 +108,8 @@ class AppLogService {
       status: status,
       data: {
         'action': action,
-        if (details != null) 'details': details,
-        if (errorMessage != null) 'error_message': errorMessage,
+        'details': ?details,
+        'error_message': ?errorMessage,
       },
     );
   }

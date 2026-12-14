@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import '../models/ecole_histoire.dart';
 import '../services/ecole_histoire_service.dart';
@@ -266,7 +267,7 @@ class _EcoleHistoireTimelineScreenState extends State<EcoleHistoireTimelineScree
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: kHistoireAccentColor.withOpacity(0.25),
+                      color: kHistoireAccentColor.withValues(alpha: 0.25),
                     ),
                   ),
               ],
@@ -349,11 +350,11 @@ class _EcoleHistoireTimelineScreenState extends State<EcoleHistoireTimelineScree
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      displayImage,
+                    CachedNetworkImage(
+                      imageUrl: displayImage,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: kHistoireAccentColor.withOpacity(0.12),
+                      errorWidget: (_, _, _) => Container(
+                        color: kHistoireAccentColor.withValues(alpha: 0.12),
                         child: const Icon(Icons.auto_stories_rounded, color: kHistoireAccentColor, size: 32),
                       ),
                     ),
@@ -363,10 +364,10 @@ class _EcoleHistoireTimelineScreenState extends State<EcoleHistoireTimelineScree
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6),
+                            color: Colors.black.withValues(alpha: 0.6),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               width: 1.5,
                             ),
                           ),
@@ -390,7 +391,7 @@ class _EcoleHistoireTimelineScreenState extends State<EcoleHistoireTimelineScree
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: kHistoireAccentColor.withOpacity(0.12),
+                        color: kHistoireAccentColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(

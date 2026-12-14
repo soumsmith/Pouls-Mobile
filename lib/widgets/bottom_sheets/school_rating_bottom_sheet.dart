@@ -205,7 +205,7 @@ class _SchoolRatingBottomSheetState extends State<SchoolRatingBottomSheet> {
 
   Color _getSchoolColor(Ecole ecole) {
     // Logique de couleur basée sur le type d'école
-    switch (ecole.type?.toLowerCase()) {
+    switch (ecole.type.toLowerCase()) {
       case 'primaire':
       case 'maternelle':
         return AppColors.screenGreen;

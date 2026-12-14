@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/module_access_service.dart';
 import '../screens/subscription_screen.dart';
-import '../config/app_colors.dart';
 
 /// Widget qui contrôle l'accès à un module basé sur son identifiant API.
 ///
@@ -63,7 +62,7 @@ class ModuleGuard extends StatefulWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withOpacity(0.1),
+                  color: Colors.amber.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -218,7 +217,7 @@ class _ModuleGuardState extends State<ModuleGuard> {
                     255,
                     255,
                     255,
-                  ).withOpacity(0.7),
+                  ).withValues(alpha: 0.7),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

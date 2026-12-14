@@ -143,7 +143,7 @@ class _IntegrationConditionsScreenState extends State<IntegrationConditionsScree
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -165,12 +165,12 @@ class _IntegrationConditionsScreenState extends State<IntegrationConditionsScree
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
                   height: 180,
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withValues(alpha: 0.1),
                   child: const Center(child: CircularProgressIndicator()),
                 ),
                 errorWidget: (context, url, error) => Container(
                   height: 180,
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withValues(alpha: 0.1),
                   child: const Icon(Icons.image_not_supported),
                 ),
               ),

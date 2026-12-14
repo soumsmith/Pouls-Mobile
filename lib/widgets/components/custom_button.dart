@@ -17,7 +17,7 @@ class CustomButton extends StatelessWidget {
   final double? width;
 
   const CustomButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     required this.color,
@@ -31,7 +31,7 @@ class CustomButton extends StatelessWidget {
     this.height,
     this.fontSize,
     this.width,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,7 @@ class CustomButton extends StatelessWidget {
       contentColor = isDark ? Colors.white30 : Colors.grey[400]!;
       shadow = null;
     } else if (isLight) {
-      bg = color.withOpacity(0.08);
+      bg = color.withValues(alpha: 0.08);
       contentColor = color;
       shadow = null;
     } else {
@@ -57,7 +57,7 @@ class CustomButton extends StatelessWidget {
       contentColor = Colors.white;
       shadow = [
         BoxShadow(
-          color: color.withOpacity(0.24),
+          color: color.withValues(alpha: 0.24),
           blurRadius: 8,
           offset: const Offset(0, 4),
         ),
@@ -96,7 +96,7 @@ class CustomButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius ?? 14),
             boxShadow: shadow,
             border: isEnabled && isLight && hasBorder
-                ? Border.all(color: borderColor ?? color.withOpacity(0.2), width: 1.0)
+                ? Border.all(color: borderColor ?? color.withValues(alpha: 0.2), width: 1.0)
                 : null,
           ),
           child: Center(

@@ -148,7 +148,7 @@ class ItemCardConfig {
 class SelectableItemCard extends StatelessWidget {
   final ItemCardConfig config;
 
-  const SelectableItemCard({Key? key, required this.config}) : super(key: key);
+  const SelectableItemCard({super.key, required this.config});
 
   // ── Couleur principale (accent ou défaut) ──────────────────────────────────
   Color get _accent => config.accentColor ?? AppColors.shopBlue;
@@ -166,7 +166,7 @@ class SelectableItemCard extends StatelessWidget {
           color: AppColors.screenCardThemed(context),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: config.selected ? _accent.withOpacity(0.4) : Colors.transparent,
+            color: config.selected ? _accent.withValues(alpha: 0.4) : Colors.transparent,
             width: config.selected ? 1.5 : 0,
           ),
           boxShadow: [
@@ -281,7 +281,7 @@ class SelectableItemCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 _buildBadge(
                   config.badgeLabel!,
-                  bgColor: (config.badgeColor ?? Colors.red).withOpacity(0.1),
+                  bgColor: (config.badgeColor ?? Colors.red).withValues(alpha: 0.1),
                   textColor: config.badgeColor ?? Colors.red,
                 ),
               ],
@@ -306,7 +306,7 @@ class SelectableItemCard extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: config.selected ? _accent.withOpacity(0.12) : AppColors.screenSurfaceThemed(context),
+            color: config.selected ? _accent.withValues(alpha: 0.12) : AppColors.screenSurfaceThemed(context),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
@@ -350,7 +350,7 @@ class SelectableItemCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       _buildBadge(
                         config.badgeLabel!,
-                        bgColor: _accent.withOpacity(0.1),
+                        bgColor: _accent.withValues(alpha: 0.1),
                         textColor: _accent,
                       ),
                     ],
@@ -378,7 +378,7 @@ class SelectableItemCard extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: config.selected ? _accent.withOpacity(0.12) : AppColors.screenSurfaceThemed(context),
+            color: config.selected ? _accent.withValues(alpha: 0.12) : AppColors.screenSurfaceThemed(context),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
@@ -431,7 +431,7 @@ class SelectableItemCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: config.selected ? _accent.withOpacity(0.12) : AppColors.screenSurfaceThemed(context),
+              color: config.selected ? _accent.withValues(alpha: 0.12) : AppColors.screenSurfaceThemed(context),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -549,19 +549,19 @@ class ItemSectionHeader extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   const ItemSectionHeader({
-    Key? key,
+    super.key,
     required this.title,
     required this.icon,
     this.iconColor,
     this.iconBgColor,
     this.trailingLabel,
     this.padding = const EdgeInsets.only(bottom: 12),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final color = iconColor ?? AppColors.shopBlue;
-    final bg = iconBgColor ?? color.withOpacity(0.1);
+    final bg = iconBgColor ?? color.withValues(alpha: 0.1);
 
     return Padding(
       padding: padding,

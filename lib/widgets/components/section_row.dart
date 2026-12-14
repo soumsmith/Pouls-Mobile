@@ -52,7 +52,7 @@ class SectionRow extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: seeMoreBackgroundColor ?? effectiveTextColor.withOpacity(0.1),
+                  color: seeMoreBackgroundColor ?? effectiveTextColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -70,7 +70,7 @@ class SectionRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: 1),
               child: Icon(
                 Icons.chevron_right,
-                color: kTextSecondary.withOpacity(0.5),
+                color: kTextSecondary.withValues(alpha: 0.5),
                 size: AppDimensions.getSectionIconSize(context),
               ),
             ),

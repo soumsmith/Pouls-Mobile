@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/text_size_service.dart';
 import '../services/mock_api_service.dart';
@@ -155,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           boxShadow: [
             BoxShadow(
               color: _isEditing
-                  ? AppColors.screenOrange.withOpacity(0.3)
+                  ? AppColors.screenOrange.withValues(alpha: 0.3)
                   : AppColors.screenShadowThemed(context),
               blurRadius: 8,
               offset: const Offset(0, 2),
@@ -209,8 +208,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           boxShadow: [
             BoxShadow(
               color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.black.withOpacity(0.3)
-                  : AppColors.screenOrange.withOpacity(0.35),
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : AppColors.screenOrange.withValues(alpha: 0.35),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -226,12 +225,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white.withOpacity(0.15)
-                        : Colors.white.withOpacity(0.2),
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.white.withValues(alpha: 0.2),
                     border: Border.all(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white.withOpacity(0.4)
-                          : Colors.white.withOpacity(0.6),
+                          ? Colors.white.withValues(alpha: 0.4)
+                          : Colors.white.withValues(alpha: 0.6),
                       width: 3,
                     ),
                   ),
@@ -242,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         fontSize: 36,
                         fontWeight: FontWeight.w800,
                         color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white.withOpacity(0.9)
+                            ? Colors.white.withValues(alpha: 0.9)
                             : Colors.white,
                       ),
                     ),
@@ -261,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white.withOpacity(0.8)
+                            ? Colors.white.withValues(alpha: 0.8)
                             : Colors.white,
                         width: 2,
                       ),
@@ -278,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withOpacity(0.9)
+                    ? Colors.white.withValues(alpha: 0.9)
                     : Colors.white,
                 letterSpacing: -0.4,
               ),
@@ -288,8 +287,8 @@ class _ProfileScreenState extends State<ProfileScreen>
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withOpacity(0.15)
-                    : Colors.white.withOpacity(0.2),
+                    ? Colors.white.withValues(alpha: 0.15)
+                    : Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -298,7 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   Icon(
                     Icons.verified_outlined,
                     color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white.withOpacity(0.8)
+                        ? Colors.white.withValues(alpha: 0.8)
                         : Colors.white,
                     size: 13,
                   ),
@@ -307,7 +306,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     'Parent Vérifié',
                     style: TextStyle(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white.withOpacity(0.8)
+                          ? Colors.white.withValues(alpha: 0.8)
                           : Colors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -383,7 +382,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: (s['color'] as Color).withOpacity(0.1),
+                            color: (s['color'] as Color).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -609,7 +608,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: AppColors.screenDividerThemed(context).withOpacity(0.6),
+                color: AppColors.screenDividerThemed(context).withValues(alpha: 0.6),
               ),
             ),
           ),
@@ -718,7 +717,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                color: color.withOpacity(0.1),
+                                color: color.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -764,7 +763,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               Icons.arrow_forward_ios,
                               size: 13,
                               color: isDestructive
-                                  ? Colors.red.withOpacity(0.5)
+                                  ? Colors.red.withValues(alpha: 0.5)
                                   : AppColors.screenTextSecondary,
                             ),
                           ],
@@ -779,7 +778,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                 ],
               );
-            }).toList(),
+            }),
           ],
         ),
       ),

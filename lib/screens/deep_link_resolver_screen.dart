@@ -549,8 +549,8 @@ class _DeepLinkResolverScreenState extends State<DeepLinkResolverScreen>
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.screenOrange.withOpacity(
-                        0.25 + _pulseController.value * 0.15,
+                      color: AppColors.screenOrange.withValues(
+                        alpha: 0.25 + _pulseController.value * 0.15,
                       ),
                       blurRadius: 22 + (_pulseController.value * 8),
                       spreadRadius: 1,

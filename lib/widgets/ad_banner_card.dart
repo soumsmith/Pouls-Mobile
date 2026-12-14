@@ -5,13 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/ad_model.dart';
 import '../config/app_colors.dart';
-import 'share_bottom_sheet.dart';
 import 'home_ad_banner.dart';
 
 class AdBannerCard extends StatelessWidget {
   final AdModel ad;
 
-  const AdBannerCard({Key? key, required this.ad}) : super(key: key);
+  const AdBannerCard({super.key, required this.ad});
 
   Future<void> _launchUrl(String urlString) async {
     if (urlString.isEmpty || urlString == '#') return;
@@ -35,7 +34,7 @@ class AdBannerCard extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Close',
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, animation, secondaryAnimation) {
         return const SizedBox.shrink();
@@ -66,7 +65,7 @@ class AdBannerCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(isDark ? 0.4 : 0.15),
+                                color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.15),
                                 blurRadius: 24,
                                 offset: const Offset(0, 8),
                               ),
@@ -138,7 +137,7 @@ class AdBannerCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(isDark ? 0.3 : 0.1),
+                                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
                                 blurRadius: 16,
                                 offset: const Offset(0, 4),
                               ),
@@ -188,7 +187,7 @@ class AdBannerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -226,7 +225,7 @@ class AdBannerCard extends StatelessWidget {
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
                       colors: [
-                        Colors.black.withOpacity(0.8),
+                        Colors.black.withValues(alpha: 0.8),
                         Colors.transparent,
                       ],
                     ),
@@ -260,7 +259,7 @@ class AdBannerCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Text(
@@ -286,10 +285,10 @@ class AdBannerCarousel extends StatefulWidget {
   final Duration autoScrollDuration;
 
   const AdBannerCarousel({
-    Key? key,
+    super.key,
     required this.adGroup,
     this.autoScrollDuration = const Duration(seconds: 4),
-  }) : super(key: key);
+  });
 
   @override
   State<AdBannerCarousel> createState() => _AdBannerCarouselState();

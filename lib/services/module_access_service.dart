@@ -211,11 +211,28 @@ class ModuleAccessService {
   /// - Le module est "payant" et NON présent dans accessible_modules
   ///   (que les données viennent de l'API ou du cache SQLite)
   bool isModuleAccessible(String identifiant) {
+    return evaluateAccess(
+      isLoaded: _isLoaded,
+      modules: _modules,
+      accessibleModuleIds: _accessibleModuleIds,
+      identifiant: identifiant,
+    );
+  }
+
+  /// Logique pure de décision d'accès, extraite pour être testable sans
+  /// dépendre de l'état interne du singleton (réseau/cache SQLite).
+  /// Voir la documentation de [isModuleAccessible] pour les règles.
+  static bool evaluateAccess({
+    required bool isLoaded,
+    required List<AppModule> modules,
+    required List<String> accessibleModuleIds,
+    required String identifiant,
+  }) {
     // Si pas encore chargé (ni API ni cache), on autorise tout (fail-open première utilisation uniquement)
-    if (!_isLoaded || _modules.isEmpty) return true;
+    if (!isLoaded || modules.isEmpty) return true;
 
     // Chercher le module par identifiant
-    final module = _modules.where((m) => m.identifiant == identifiant).firstOrNull;
+    final module = modules.where((m) => m.identifiant == identifiant).firstOrNull;
 
     // Si le module n'existe pas dans la liste, c'est accessible
     if (module == null) return true;
@@ -225,7 +242,7 @@ class ModuleAccessService {
 
     // Si payant → vérifier s'il est dans accessible_modules
     if (module.isPayant) {
-      return _accessibleModuleIds.contains(identifiant);
+      return accessibleModuleIds.contains(identifiant);
     }
 
     return true;

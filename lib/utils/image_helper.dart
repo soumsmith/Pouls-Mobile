@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ImageHelper {
   static Widget buildNetworkImage({
@@ -18,12 +19,15 @@ class ImageHelper {
           color: Colors.grey[200],
         ),
         child: imageUrl != null && imageUrl.isNotEmpty
-            ? Image.network(
-                imageUrl,
+            ? CachedNetworkImage(
+                imageUrl: imageUrl,
                 width: width,
                 height: height,
                 fit: fit,
-                errorBuilder: (context, error, stackTrace) {
+                // Les appelants passent parfois double.infinity (pleine largeur).
+                memCacheWidth: width != null && width.isFinite ? (width * 2).round() : null,
+                memCacheHeight: height != null && height.isFinite ? (height * 2).round() : null,
+                errorWidget: (context, url, error) {
                   return Image.asset(
                     'assets/images/img-shcool-not-found.jpg',
                     width: width,
@@ -34,18 +38,13 @@ class ImageHelper {
                     },
                   );
                 },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
+                placeholder: (context, url) {
                   return Container(
                     width: width,
                     height: height,
                     color: Colors.grey[100],
                     child: Center(
                       child: CircularProgressIndicator(
-                        value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded /
-                                loadingProgress.expectedTotalBytes!
-                            : null,
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           Colors.grey[400]!,

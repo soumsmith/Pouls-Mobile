@@ -25,7 +25,7 @@ class ShareButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: SizedBox(
         width: width,
         // padding: const EdgeInsets.all(16),
         child: Column(

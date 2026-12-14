@@ -150,7 +150,7 @@ class _CloseButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.screenOrange.withOpacity(0.3),
+            color: AppColors.screenOrange.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),

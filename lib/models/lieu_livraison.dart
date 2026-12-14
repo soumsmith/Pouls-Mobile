@@ -43,7 +43,7 @@ class LieuLivraison {
 
   @override
   String toString() {
-    return '$nomcommune (${prixlivraison} FCFA)';
+    return '$nomcommune ($prixlivraison FCFA)';
   }
 
   @override

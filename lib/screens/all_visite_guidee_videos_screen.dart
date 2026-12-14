@@ -133,8 +133,7 @@ class _AllVisiteGuideeVideosScreenState
         query.toLowerCase(),
       );
       final descMatch =
-          video.description != null &&
-          video.description!.toLowerCase().contains(query.toLowerCase());
+          video.description.toLowerCase().contains(query.toLowerCase());
       return titleMatch || descMatch;
     }).toList();
   }
@@ -262,12 +261,12 @@ class _AllVisiteGuideeVideosScreenState
                           cardColor: AppColors.screenCardThemed(context),
                           borderColor: const Color(
                             0xFF3B82F6,
-                          ).withOpacity(0.3), // Blue
+                          ).withValues(alpha: 0.3), // Blue
                           iconColor: const Color(0xFF3B82F6),
                           textColor: const Color(0xFF3B82F6),
                           subtitleColor: const Color(
                             0xFF3B82F6,
-                          ).withOpacity(0.5),
+                          ).withValues(alpha: 0.5),
                           title: _isLoadingMore ? 'Chargement...' : 'Voir plus',
                           subtitle: _isLoadingMore ? '' : 'de vidéos',
                           onTap: _isLoadingMore ? () {} : _loadMoreVideos,

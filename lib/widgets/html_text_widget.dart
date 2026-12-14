@@ -7,10 +7,10 @@ class HtmlTextWidget extends StatelessWidget {
   final TextStyle? defaultStyle;
 
   const HtmlTextWidget({
-    Key? key,
+    super.key,
     required this.html,
     this.defaultStyle,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -288,12 +288,12 @@ class ExpandableHtmlTextWidget extends StatefulWidget {
   final Color? accentColor;
 
   const ExpandableHtmlTextWidget({
-    Key? key,
+    super.key,
     required this.html,
     this.maxHeight = 220,
     this.style,
     this.accentColor,
-  }) : super(key: key);
+  });
 
   @override
   State<ExpandableHtmlTextWidget> createState() => _ExpandableHtmlTextWidgetState();
@@ -337,7 +337,7 @@ class _ExpandableHtmlTextWidgetState extends State<ExpandableHtmlTextWidget> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            AppColors.screenCardThemed(context).withOpacity(0.0),
+                            AppColors.screenCardThemed(context).withValues(alpha: 0.0),
                             AppColors.screenCardThemed(context),
                           ],
                         ),

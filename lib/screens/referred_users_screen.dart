@@ -213,7 +213,7 @@ class _ReferredUsersScreenState extends State<ReferredUsersScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF2196F3).withOpacity(0.1),
+              color: const Color(0xFF2196F3).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -256,7 +256,7 @@ class _ReferredUsersScreenState extends State<ReferredUsersScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.1),
+                color: const Color(0xFF10B981).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(

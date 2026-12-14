@@ -4,14 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../models/ad_model.dart';
-import '../widgets/components/custom_button.dart';
 
 class AdVideoPage extends StatefulWidget {
   final AdModel ad;
   final bool isActive;
 
-  const AdVideoPage({Key? key, required this.ad, required this.isActive})
-    : super(key: key);
+  const AdVideoPage({super.key, required this.ad, required this.isActive});
 
   @override
   State<AdVideoPage> createState() => _AdVideoPageState();
@@ -115,9 +113,9 @@ class _AdVideoPageState extends State<AdVideoPage> {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      Colors.black.withOpacity(0.8),
+                      Colors.black.withValues(alpha: 0.8),
                       Colors.transparent,
-                      Colors.black.withOpacity(0.4),
+                      Colors.black.withValues(alpha: 0.4),
                     ],
                   ),
                 ),
@@ -212,10 +210,10 @@ class AdVideoCarouselPage extends StatefulWidget {
   final bool isActive;
 
   const AdVideoCarouselPage({
-    Key? key,
+    super.key,
     required this.adGroup,
     required this.isActive,
-  }) : super(key: key);
+  });
 
   @override
   State<AdVideoCarouselPage> createState() => _AdVideoCarouselPageState();

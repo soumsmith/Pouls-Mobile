@@ -1,10 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../models/event.dart';
 import '../models/event_rating_comment.dart';
@@ -19,7 +16,6 @@ import '../services/ecole_api_service.dart';
 import '../services/ticket_service.dart';
 import '../widgets/share_bottom_sheet.dart';
 import 'establishment_detail_screen.dart';
-import '../widgets/components/section_row.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
@@ -28,7 +24,6 @@ import '../widgets/main_screen_wrapper.dart';
 import '../widgets/html_text_widget.dart';
 import '../widgets/components/bottom_spacer.dart';
 import 'pdf_viewer_screen.dart';
-import '../config/app_config.dart';
 import '../widgets/image_menu_card_external_title.dart';
 import 'all_events_screen.dart';
 import '../utils/notification_helper.dart';
@@ -164,11 +159,12 @@ class _EventDetailScreenState extends State<EventDetailScreen>
   }
 
   Future<void> _loadCommentsAndRatings() async {
-    if (mounted)
+    if (mounted) {
       setState(() {
         _commentsLoading = true;
         _commentsError = null;
       });
+    }
     try {
       final comments = await EventRatingService.getEventComments(widget.event.slug);
       
@@ -180,11 +176,12 @@ class _EventDetailScreenState extends State<EventDetailScreen>
         });
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _commentsLoading = false;
           _commentsError = e.toString();
         });
+      }
     }
   }
 
@@ -456,7 +453,7 @@ class _EventDetailScreenState extends State<EventDetailScreen>
                     decoration: BoxDecoration(
                       color: _AppColors.roseLight,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _AppColors.rose.withOpacity(0.3)),
+                      border: Border.all(color: _AppColors.rose.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -573,7 +570,7 @@ class _EventDetailScreenState extends State<EventDetailScreen>
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _comments.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, i) => _buildCommentCard(_comments[i]),
           ),
       ],
@@ -791,7 +788,7 @@ class _EventDetailScreenState extends State<EventDetailScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _schoolEvents.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 0),
+            separatorBuilder: (_, _) => const SizedBox(width: 0),
             itemBuilder: (context, i) =>
                 _buildSchoolEventCard(_schoolEvents[i], i),
           ),
@@ -963,17 +960,19 @@ class _EventDetailScreenState extends State<EventDetailScreen>
         id,
         fallbackSlug: widget.event.slug,
       );
-      if (mounted)
+      if (mounted) {
         setState(() {
           _ticketCategories = categories;
           _ticketsLoading = false;
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _ticketsLoading = false;
           _ticketsError = e.toString();
         });
+      }
     }
   }
 
@@ -1185,7 +1184,7 @@ class _HeroBanner extends StatelessWidget {
             child: InteractiveViewer(
               minScale: 0.5,
               maxScale: 4.0,
-              child: Image.network(imageUrl),
+              child: CachedNetworkImage(imageUrl: imageUrl),
             ),
           ),
         ),
@@ -1200,10 +1199,10 @@ class _HeroBanner extends StatelessWidget {
       children: [
         // Background image
         event.image != null && event.image!.isNotEmpty
-            ? Image.network(
-                event.image!,
+            ? CachedNetworkImage(
+                imageUrl: event.image!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _buildPlaceholder(),
+                errorWidget: (_, _, _) => _buildPlaceholder(),
               )
             : _buildPlaceholder(),
 
@@ -1220,9 +1219,9 @@ class _HeroBanner extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.2),
-                  Colors.black.withOpacity(0.55),
-                  Colors.black.withOpacity(0.9),
+                  Colors.black.withValues(alpha: 0.2),
+                  Colors.black.withValues(alpha: 0.55),
+                  Colors.black.withValues(alpha: 0.9),
                 ],
                 stops: const [0.0, 0.55, 1.0],
               ),
@@ -1248,7 +1247,7 @@ class _HeroBanner extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: typeColor.withOpacity(0.85),
+                      color: typeColor.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -1283,8 +1282,8 @@ class _HeroBanner extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: event.typebilleterie!.toLowerCase() == 'gratuit'
-                            ? Colors.green.withOpacity(0.9)
-                            : Colors.orange.withOpacity(0.9),
+                            ? Colors.green.withValues(alpha: 0.9)
+                            : Colors.orange.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -1306,8 +1305,8 @@ class _HeroBanner extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: uiData['statutevent'] == 'terminé'
-                          ? Colors.grey.withOpacity(0.9)
-                          : const Color(0xFF3B82F6).withOpacity(0.9),
+                          ? Colors.grey.withValues(alpha: 0.9)
+                          : const Color(0xFF3B82F6).withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -1397,7 +1396,7 @@ class _NavIconBtn extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.35),
+          color: Colors.black.withValues(alpha: 0.35),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: iconColor ?? Colors.white, size: 18),
@@ -1439,7 +1438,7 @@ class _ActionIcon extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: bgColor.withOpacity(0.35),
+              color: bgColor.withValues(alpha: 0.35),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -1558,7 +1557,7 @@ class _GradientButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: _AppColors.indigo.withOpacity(0.4),
+              color: _AppColors.indigo.withValues(alpha: 0.4),
               blurRadius: 14,
               offset: const Offset(0, 5),
             ),
@@ -1617,8 +1616,8 @@ class _EventCardPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: color.withOpacity(0.12),
-      child: Icon(Icons.event_rounded, color: color.withOpacity(0.4), size: 32),
+      color: color.withValues(alpha: 0.12),
+      child: Icon(Icons.event_rounded, color: color.withValues(alpha: 0.4), size: 32),
     );
   }
 }
@@ -1728,7 +1727,7 @@ class _TicketBottomSheetState extends State<_TicketBottomSheet> {
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: widget.ticketCategories.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) =>
                     _buildCategoryTile(widget.ticketCategories[i]),
               ),
@@ -1804,7 +1803,7 @@ class _TicketBottomSheetState extends State<_TicketBottomSheet> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDark ? _AppColors.indigo.withOpacity(0.18) : _AppColors.indigoLight)
+              ? (isDark ? _AppColors.indigo.withValues(alpha: 0.18) : _AppColors.indigoLight)
               : AppColors.screenCardThemed(context),
           borderRadius: BorderRadius.circular(14),
           boxShadow: AppDimensions.getSettingsCardShadow(context),
@@ -2251,7 +2250,7 @@ class _ExpandableText extends StatefulWidget {
   final String text;
   final int maxLines;
 
-  const _ExpandableText({required this.text, this.maxLines = 4});
+  const _ExpandableText({required this.text}) : maxLines = 4;
 
   @override
   State<_ExpandableText> createState() => _ExpandableTextState();
@@ -2542,16 +2541,16 @@ class _CommentCardWidgetState extends State<_CommentCardWidget> {
           boxShadow: [
             BoxShadow(
               color: _isExpanded 
-                  ? themeColor.withOpacity(0.1) 
-                  : (isDark ? Colors.black26 : Colors.black.withOpacity(0.04)),
+                  ? themeColor.withValues(alpha: 0.1) 
+                  : (isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.04)),
               blurRadius: _isExpanded ? 16 : 12,
               offset: const Offset(0, 4),
             ),
           ],
           border: Border.all(
             color: _isExpanded 
-                ? themeColor.withOpacity(0.5) 
-                : (isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03)),
+                ? themeColor.withValues(alpha: 0.5) 
+                : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03)),
             width: _isExpanded ? 1.5 : 1.0,
           ),
         ),
@@ -2565,15 +2564,15 @@ class _CommentCardWidgetState extends State<_CommentCardWidget> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: themeColor.withOpacity(0.15),
+                      color: themeColor.withValues(alpha: 0.15),
                       width: 2,
                     ),
                   ),
                   child: CircleAvatar(
                     radius: 18,
                     backgroundColor: isDark
-                        ? themeColor.withOpacity(0.2)
-                        : themeColor.withOpacity(0.08),
+                        ? themeColor.withValues(alpha: 0.2)
+                        : themeColor.withValues(alpha: 0.08),
                     backgroundImage: widget.comment.userAvatar.isNotEmpty
                         ? NetworkImage(widget.comment.userAvatar)
                         : null,
@@ -2611,7 +2610,7 @@ class _CommentCardWidgetState extends State<_CommentCardWidget> {
                           Icon(
                             Icons.access_time_rounded,
                             size: 11,
-                            color: AppColors.screenTextSecondaryThemed(context).withOpacity(0.7),
+                            color: AppColors.screenTextSecondaryThemed(context).withValues(alpha: 0.7),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -2619,7 +2618,7 @@ class _CommentCardWidgetState extends State<_CommentCardWidget> {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.screenTextSecondaryThemed(context).withOpacity(0.8),
+                              color: AppColors.screenTextSecondaryThemed(context).withValues(alpha: 0.8),
                             ),
                           ),
                         ],
@@ -2649,7 +2648,7 @@ class _CommentCardWidgetState extends State<_CommentCardWidget> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.screenTextPrimaryThemed(context).withOpacity(0.9),
+                      color: AppColors.screenTextPrimaryThemed(context).withValues(alpha: 0.9),
                       height: 1.5,
                       letterSpacing: -0.1,
                     ),

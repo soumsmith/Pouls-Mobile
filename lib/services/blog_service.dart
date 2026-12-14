@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:parents_responsable/utils/app_http.dart' as http;
-import 'dart:developer' as developer;
 import '../models/blog.dart';
 import '../config/app_config.dart';
 import '../utils/api_exception_handler.dart';

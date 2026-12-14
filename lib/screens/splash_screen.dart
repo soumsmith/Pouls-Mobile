@@ -8,7 +8,6 @@ import '../widgets/version_update_dialog.dart';
 import 'force_update_screen.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
-import '../services/notification_service.dart';
 
 /// Écran de démarrage avec logo et animations responsives
 class SplashScreen extends StatefulWidget {
@@ -188,7 +187,7 @@ class _SplashScreenState extends State<SplashScreen>
                     Theme.of(context).colorScheme.surface,
                     Theme.of(
                       context,
-                    ).colorScheme.primaryContainer.withOpacity(0.3),
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.3),
                   ],
           ),
         ),
@@ -207,7 +206,7 @@ class _SplashScreenState extends State<SplashScreen>
                         opacity: _fadeAnimation,
                         child: ScaleTransition(
                           scale: _scaleAnimation,
-                          child: Container(
+                          child: SizedBox(
                             width: AppDimensions.getSplashLogoSize(context),
                             height: AppDimensions.getSplashLogoSize(context),
                             child: Padding(
@@ -257,7 +256,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.7),
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize:
                                     AppDimensions.getSplashSubtitleFontSize(
                                       context,
@@ -283,13 +282,13 @@ class _SplashScreenState extends State<SplashScreen>
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(
                           context,
-                        ).colorScheme.onSurface.withOpacity(0.5),
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                         fontSize: AppDimensions.isMobile(context) ? 12 : 14,
                       ),
                     ),
                     const SizedBox(height: AppDimensions.spacingXS),
                     // Logo développeur (placeholder)
-                    Container(
+                    SizedBox(
                       width: AppDimensions.isMobile(context) ? 80 : 100,
                       height: AppDimensions.isMobile(context) ? 30 : 40,
                       child: Center(

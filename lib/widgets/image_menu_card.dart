@@ -107,7 +107,7 @@ class ImageMenuCard extends StatelessWidget {
                                 end: Alignment.bottomCenter,
                                 colors: [
                                   Colors.transparent,
-                                  Colors.black.withOpacity(0.1),
+                                  Colors.black.withValues(alpha: 0.1),
                                 ],
                               ),
                             ),
@@ -181,7 +181,7 @@ class ImageMenuCard extends StatelessWidget {
                                           (isDark
                                               ? Colors.white
                                               : AppColors.screenTextPrimary))
-                                      .withOpacity(0.8),
+                                      .withValues(alpha: 0.8),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -220,7 +220,7 @@ class ImageMenuCard extends StatelessWidget {
                                   Icons.location_on_outlined,
                                   size: 12,
                                   color:
-                                      textColor?.withOpacity(0.7) ??
+                                      textColor?.withValues(alpha: 0.7) ??
                                       (isDark
                                           ? Colors.white70
                                           : AppColors.screenTextSecondary),
@@ -233,7 +233,7 @@ class ImageMenuCard extends StatelessWidget {
                                       fontSize: textSizeService
                                           .getScaledFontSize(10),
                                       color:
-                                          textColor?.withOpacity(0.7) ??
+                                          textColor?.withValues(alpha: 0.7) ??
                                           (isDark
                                               ? Colors.white70
                                               : AppColors.screenTextSecondary),

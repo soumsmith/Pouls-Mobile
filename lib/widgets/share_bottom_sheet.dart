@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/theme_service.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../config/app_colors.dart';
 import 'components/bottom_spacer.dart';
 
 class ShareBottomSheet extends StatelessWidget {
@@ -168,7 +167,7 @@ class _ShareOption extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
             child: imageAsset != null

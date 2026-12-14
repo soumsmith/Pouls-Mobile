@@ -23,7 +23,7 @@ class PaymentChoiceBottomSheet extends StatelessWidget {
       subtitle: 'Choisissez comment vous souhaitez payer votre inscription',
       icon: Icons.account_balance_wallet,
       iconColor: AppColors.shopBlue,
-      iconBackgroundColor: AppColors.shopBlue.withOpacity(0.1),
+      iconBackgroundColor: AppColors.shopBlue.withValues(alpha: 0.1),
       initialChildSize: 0.5,
       minChildSize: 0.3,
       maxChildSize: 0.9,
@@ -52,10 +52,10 @@ class PaymentChoiceBottomSheet extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? color.withOpacity(0.15) : color.withOpacity(0.1),
+          color: isDark ? color.withValues(alpha: 0.15) : color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: color.withOpacity(isDark ? 0.4 : 0.3),
+            color: color.withValues(alpha: isDark ? 0.4 : 0.3),
             width: 1,
           ),
         ),
@@ -64,7 +64,7 @@ class PaymentChoiceBottomSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.2),
+                color: color.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Icon(

@@ -5,7 +5,6 @@ import '../config/app_config.dart';
 import '../models/conversation.dart';
 import '../models/student_message.dart';
 import 'http_service.dart';
-import 'auth_service.dart';
 
 class MessageService {
   static final MessageService _instance = MessageService._internal();
@@ -83,12 +82,10 @@ class MessageService {
     print('📤 MessageService.sendTextMessage appelé');
 
     // Si conversationId n'est pas fourni, le déterminer selon la documentation
-    if (conversationId == null) {
-      conversationId = await _determineConversationId(
+    conversationId ??= await _determineConversationId(
         userPhoneNumber: userPhoneNumber,
         matricule: matricule,
       );
-    }
 
     final url = Uri.parse(
       '${AppConfig.VIE_ECOLES_API_BASE_URL}/vie-ecoles/messages/envoyer/$userPhoneNumber',
@@ -165,12 +162,10 @@ class MessageService {
     print('📤 MessageService.sendImageMessage appelé');
 
     // Si conversationId n'est pas fourni, le déterminer selon la documentation
-    if (conversationId == null) {
-      conversationId = await _determineConversationId(
+    conversationId ??= await _determineConversationId(
         userPhoneNumber: userPhoneNumber,
         matricule: matricule,
       );
-    }
 
     final url = Uri.parse(
       '${AppConfig.VIE_ECOLES_API_BASE_URL}/vie-ecoles/messages/envoyer/$userPhoneNumber',
@@ -254,12 +249,10 @@ class MessageService {
     print('📤 MessageService.sendVoiceMessage appelé');
 
     // Si conversationId n'est pas fourni, le déterminer selon la documentation
-    if (conversationId == null) {
-      conversationId = await _determineConversationId(
+    conversationId ??= await _determineConversationId(
         userPhoneNumber: userPhoneNumber,
         matricule: matricule,
       );
-    }
 
     final url = Uri.parse(
       '${AppConfig.VIE_ECOLES_API_BASE_URL}/vie-ecoles/messages/envoyer/$userPhoneNumber',
@@ -342,12 +335,10 @@ class MessageService {
     print('📤 MessageService.sendFileMessage appelé');
 
     // Si conversationId n'est pas fourni, le déterminer selon la documentation
-    if (conversationId == null) {
-      conversationId = await _determineConversationId(
+    conversationId ??= await _determineConversationId(
         userPhoneNumber: userPhoneNumber,
         matricule: matricule,
       );
-    }
 
     final url = Uri.parse(
       '${AppConfig.VIE_ECOLES_API_BASE_URL}/vie-ecoles/messages/envoyer/$userPhoneNumber',

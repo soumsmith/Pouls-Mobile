@@ -6,27 +6,22 @@ import 'package:parents_responsable/widgets/bottom_sheets/reusable_bottom_sheet.
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../widgets/share_bottom_sheet.dart';
 import '../services/app_share_service.dart';
-import 'visite_guidee_video_feed_screen.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../utils/html_helper.dart';
-import '../models/video_comment.dart';
-import '../models/video_rating.dart';
 import '../services/theme_service.dart';
 import '../services/interaction_api_service.dart';
 import '../models/interaction.dart';
 import '../models/visite_guidee_video.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import '../utils/notification_helper.dart';
-import '../widgets/bottom_sheets/bottom_sheet_header.dart';
-import '../config/app_dimensions.dart';
 import '../widgets/components/custom_button.dart';
 import '../models/ecole.dart';
 import '../models/ecole_detail.dart';
 import '../services/ecole_api_service.dart';
 import 'establishment_detail_screen.dart';
-import '../config/app_config.dart';
 import '../services/ad_service.dart';
 import '../models/ad_model.dart';
+import '../widgets/video_startup_placeholder.dart';
 import '../utils/ad_injector.dart';
 import '../widgets/ad_video_page.dart';
 
@@ -73,7 +68,11 @@ class _VisiteGuideeVideoFeedScreenState
   }
 
   Future<void> _loadAdsAndInit() async {
-    _ads = await _adService.fetchAds(format: 'portrait');
+    // La vidéo ne doit jamais attendre les pubs : elles sont en général déjà
+    // en cache (préchargées par l'accueil), sinon on démarre sans elles.
+    _ads = await _adService
+        .fetchAds(format: 'portrait')
+        .timeout(const Duration(milliseconds: 800), onTimeout: () => <AdModel>[]);
     _mixedVideos = AdInjector.injectAds<VisiteGuideeVideo>(widget.videos, _ads);
 
     // adjust initial index to account for injected ads
@@ -220,15 +219,13 @@ class _VisiteGuideeVideoFeedScreenState
     if (userId == null) return;
 
     try {
-      final likes = await InteractionApiService.listInteractions(
-        videoId: videoId,
-        type: 'like',
-      );
-
-      final comments = await InteractionApiService.listInteractions(
-        videoId: videoId,
-        type: 'comment',
-      );
+      // En parallèle plutôt que l'un après l'autre.
+      final results = await Future.wait([
+        InteractionApiService.listInteractions(videoId: videoId, type: 'like'),
+        InteractionApiService.listInteractions(videoId: videoId, type: 'comment'),
+      ]);
+      final likes = results[0];
+      final comments = results[1];
 
       final hasLiked = likes.any((like) => like.userId == userId);
 
@@ -252,17 +249,18 @@ class _VisiteGuideeVideoFeedScreenState
 
   void _onPageChanged(int index) {
     final previousIndex = _currentIndex;
-    setState(() {
-      _currentIndex = index;
-    });
 
     // Pause de l'ancienne vidéo
     if (_youtubeControllers[previousIndex] != null) {
       _youtubeControllers[previousIndex]!.pause();
     }
 
-    // Mettre à jour la fenêtre glissante (crée les adjacents, libère les éloignés)
-    _updateControllersWindow(index);
+    // Fenêtre glissante mise à jour AVANT le rebuild, pour que le lecteur de
+    // la nouvelle page soit rendu immédiatement (et non au rebuild suivant).
+    setState(() {
+      _currentIndex = index;
+      _updateControllersWindow(index);
+    });
 
     // Lecture instantanée de la vidéo active
     if (_youtubeControllers[index] != null) {
@@ -822,7 +820,7 @@ class _VideoPageState extends State<_VideoPage>
     with SingleTickerProviderStateMixin {
   bool _showPlayPauseOverlay = false;
   bool _overlayIsPlayIcon = false;
-  bool _isDescriptionExpanded = false;
+  final bool _isDescriptionExpanded = false;
   late AnimationController _overlayAnimationController;
 
   @override
@@ -854,7 +852,7 @@ class _VideoPageState extends State<_VideoPage>
             ),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.8), // Noir transparent
+              color: Colors.black.withValues(alpha: 0.8), // Noir transparent
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white24, width: 1),
             ),
@@ -980,6 +978,11 @@ class _VideoPageState extends State<_VideoPage>
             ),
           ),
 
+        VideoStartupPlaceholder(
+          controller: widget.youtubeController,
+          youtubeVideoId: widget.video.youtubeVideoId,
+        ),
+
         // Transient Play/Pause Overlay Icon
         if (_showPlayPauseOverlay)
           IgnorePointer(
@@ -1072,7 +1075,7 @@ class _VideoPageState extends State<_VideoPage>
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -1597,7 +1600,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                     borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0288D1).withOpacity(0.3),
+                        color: const Color(0xFF0288D1).withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -2114,7 +2117,7 @@ class _RatingSheetState extends State<_RatingSheet> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.2),
+                    color: Colors.green.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Row(

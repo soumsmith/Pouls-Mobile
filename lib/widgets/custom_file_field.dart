@@ -9,13 +9,13 @@ class CustomFileField extends StatelessWidget {
   final VoidCallback onTap;
 
   const CustomFileField({
-    Key? key,
+    super.key,
     required this.label,
     required this.hint,
     required this.icon,
     this.fileName,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

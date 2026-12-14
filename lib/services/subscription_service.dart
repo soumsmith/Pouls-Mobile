@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
 import '../models/subscription_offer.dart';
-import '../models/user.dart';
 import 'auth_service.dart';
 import '../config/app_config.dart';
 

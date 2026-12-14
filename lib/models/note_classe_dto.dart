@@ -1,4 +1,3 @@
-import 'note_api.dart';
 
 // Helper function to parse dynamic values to int
 int? _parseInt(dynamic value) {

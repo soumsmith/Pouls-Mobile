@@ -18,6 +18,7 @@ import '../models/difficulte_consultation.dart';
 import '../models/progression_consultation.dart';
 import '../models/conduite_consultation.dart';
 import '../utils/api_exception_handler.dart';
+import 'ecole_classe_resolver.dart';
 import 'pedagogie_auth_service.dart';
 
 /// Service pour l'API de consultation (api-pedagogie.pouls-scolaire.net).
@@ -26,7 +27,7 @@ import 'pedagogie_auth_service.dart';
 /// bulletin et décision de fin d'année. Toutes les références (schoolId, ref
 /// d'année/période/classe) sont des chaînes opaques : reçues depuis un appel,
 /// repassées telles quelles au suivant, jamais interprétées ni composées.
-class ConsultationApiService {
+class ConsultationApiService implements ConsultationApiForResolution {
   // Singleton : chaque écran instanciait `ConsultationApiService()`
   // séparément, ce qui vidait `_etablissementsCache` à chaque nouvelle
   // instance et relançait l'appel legacy `/connecte/ecole` (résolution du
@@ -622,7 +623,7 @@ class ConsultationApiService {
       final queryParams = {
         'annee': anneeRef,
         'periode': periodeRef,
-        if (classeRef != null) 'classe': classeRef,
+        'classe': ?classeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/bulletin',
@@ -654,7 +655,7 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
+        'classe': ?classeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/decision-fin-annee',
@@ -687,7 +688,7 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
+        'classe': ?classeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/bulletins',
@@ -723,7 +724,7 @@ class ConsultationApiService {
       final queryParams = {
         'annee': anneeRef,
         'periode': periodeRef,
-        if (classeRef != null) 'classe': classeRef,
+        'classe': ?classeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/bulletin.pdf',
@@ -761,9 +762,9 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
-        if (matiere != null) 'matiere': matiere,
-        if (depuis != null) 'depuis': depuis,
+        'classe': ?classeRef,
+        'matiere': ?matiere,
+        'depuis': ?depuis,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/devoirs',
@@ -799,9 +800,9 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
-        if (matiere != null) 'matiere': matiere,
-        if (depuis != null) 'depuis': depuis,
+        'classe': ?classeRef,
+        'matiere': ?matiere,
+        'depuis': ?depuis,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/travail',
@@ -835,8 +836,8 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
-        if (depuis != null) 'depuis': depuis,
+        'classe': ?classeRef,
+        'depuis': ?depuis,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/devoirs-surveilles',
@@ -875,8 +876,8 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
-        if (periodeRef != null) 'periode': periodeRef,
+        'classe': ?classeRef,
+        'periode': ?periodeRef,
         if (toutes) 'toutes': 'true',
       };
       final uri = Uri.parse(
@@ -915,7 +916,7 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (classeRef != null) 'classe': classeRef,
+        'classe': ?classeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/contenus/fichiers/$attachmentId',
@@ -947,7 +948,7 @@ class ConsultationApiService {
     try {
       final queryParams = {
         'annee': anneeRef,
-        if (periodeRef != null) 'periode': periodeRef,
+        'periode': ?periodeRef,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/eleves/$matricule/conduite',
@@ -985,8 +986,8 @@ class ConsultationApiService {
   }) async {
     try {
       final queryParams = {
-        if (classeRef != null) 'classe': classeRef,
-        if (matiere != null) 'matiere': matiere,
+        'classe': ?classeRef,
+        'matiere': ?matiere,
       };
       final uri = Uri.parse(
         '$_baseUrl/consultation/etablissements/$schoolId/annees/$anneeRef/progressions',

@@ -75,7 +75,7 @@ class _TextSizeScreenState extends State<TextSizeScreen> {
         boxShadow: [
           BoxShadow(
             color: isDark 
-                ? AppColors.black.withOpacity(0.2)
+                ? AppColors.black.withValues(alpha: 0.2)
                 : AppColors.shadowLight,
             blurRadius: 10,
             offset: const Offset(0, 4),
@@ -183,7 +183,7 @@ class _TextSizeScreenState extends State<TextSizeScreen> {
             boxShadow: [
               BoxShadow(
                 color: isDark 
-                    ? AppColors.black.withOpacity(0.2)
+                    ? AppColors.black.withValues(alpha: 0.2)
                     : AppColors.shadowLight,
                 blurRadius: 10,
                 offset: const Offset(0, 4),
@@ -227,7 +227,7 @@ class _TextSizeScreenState extends State<TextSizeScreen> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: isSelected 
-                ? AppColors.primary.withOpacity(0.1)
+                ? AppColors.primary.withValues(alpha: 0.1)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
@@ -353,7 +353,7 @@ class _TextSizeScreenState extends State<TextSizeScreen> {
         color: isChanged ? null : AppColors.grey300,
         boxShadow: isChanged ? [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),

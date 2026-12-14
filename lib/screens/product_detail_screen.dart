@@ -16,7 +16,6 @@ import '../widgets/bottom_nav.dart';
 import 'cart_screen.dart';
 import '../widgets/scroll_to_top_fab.dart';
 import '../widgets/share_bottom_sheet.dart';
-import '../config/app_config.dart';
 
 // ─── DESIGN TOKENS THEME-AWARE ─────────────────────────────────────────────────
 // Utilise les méthodes theme-aware d'AppColors pour le dark/light mode
@@ -264,9 +263,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.1),
-                    Colors.black.withOpacity(0.55),
-                    Colors.black.withOpacity(0.9),
+                    Colors.black.withValues(alpha: 0.1),
+                    Colors.black.withValues(alpha: 0.55),
+                    Colors.black.withValues(alpha: 0.9),
                   ],
                   stops: const [0.0, 0.55, 1.0],
                 ),
@@ -306,7 +305,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                         product.subtitle,
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.white.withOpacity(0.85),
+                          color: Colors.white.withValues(alpha: 0.85),
                           fontWeight: FontWeight.w400,
                           height: 1.4,
                         ),
@@ -377,7 +376,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.3),
+            color: color.withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -640,14 +639,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             ? _T.greenLight(context)
             : isOrange
             ? _T.orangeLight(context)
-            : color.withOpacity(0.08),
+            : color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isGreen
               ? _T.greenBorder(context)
               : isOrange
               ? _T.orangeBorder(context)
-              : color.withOpacity(0.2),
+              : color.withValues(alpha: 0.2),
         ),
       ),
       child: Row(

@@ -37,7 +37,7 @@ Future<bool> showLoginRequiredBottomSheet(
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.screenOrange.withOpacity(0.1),
+                color: AppColors.screenOrange.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -97,7 +97,7 @@ Future<bool> showLoginRequiredBottomSheet(
                   elevation: 0,
                   shadowColor: Colors.transparent,
                   backgroundColor: isDark
-                      ? Colors.white.withOpacity(0.08)
+                      ? Colors.white.withValues(alpha: 0.08)
                       : const Color(0xFFF2F4F7),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30.0),

@@ -260,7 +260,7 @@ class InscriptionApiService {
     print('📊 [API] Réponse $label');
     print('═══════════════════════════════════════════════════════════');
     print('📊 Status: $statusCode');
-    print('📄 Body (${body.length} chars): ${body.length > 500 ? body.substring(0, 500) + "..." : body}');
+    print('📄 Body (${body.length} chars): ${body.length > 500 ? "${body.substring(0, 500)}..." : body}');
     print('⏰ Heure: ${DateTime.now().toIso8601String()}');
     print('═══════════════════════════════════════════════════════════');
     print('');

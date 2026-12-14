@@ -6,9 +6,7 @@ import '../utils/notification_helper.dart';
 import '../config/app_colors.dart';
 import '../config/app_config.dart';
 import '../config/app_dimensions.dart';
-import '../widgets/back_button_widget.dart';
 import '../widgets/custom_sliver_app_bar.dart';
-import '../widgets/searchable_dropdown.dart';
 import '../widgets/components/custom_text_input.dart';
 import '../widgets/components/custom_select_input.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -410,7 +408,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                       color: Theme.of(context)
                                           .colorScheme
                                           .onSurface
-                                          .withOpacity(0.5),
+                                          .withValues(alpha: 0.5),
                                       fontSize: 13,
                                     ),
                                     border: OutlineInputBorder(
@@ -482,7 +480,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                     : Icons.visibility_off,
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.7),
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
                                 size: isTablet ? 28.0 : 24.0,
                               ),
                               onPressed: () {

@@ -38,7 +38,7 @@ class CustomCard extends StatelessWidget {
       ),
       color: bgColor,
       shadowColor: isDark 
-          ? AppColors.black.withOpacity(0.3)
+          ? AppColors.black.withValues(alpha: 0.3)
           : AppColors.shadowLight,
       child: InkWell(
         onTap: onTap,

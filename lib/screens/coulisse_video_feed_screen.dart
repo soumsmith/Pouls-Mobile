@@ -6,7 +6,6 @@ import '../services/app_share_service.dart';
 import '../models/coulisse_excellence.dart';
 import '../models/ecole.dart';
 import '../models/ecole_detail.dart';
-import '../models/video_rating.dart';
 import '../models/interaction.dart';
 import '../services/ecole_api_service.dart';
 import '../services/interaction_api_service.dart';
@@ -14,16 +13,15 @@ import '../services/theme_service.dart';
 import '../utils/auth_guard.dart';
 import '../widgets/custom_sliver_app_bar.dart';
 import 'establishment_detail_screen.dart';
-import '../widgets/bottom_sheets/bottom_sheet_header.dart';
 import '../utils/notification_helper.dart';
 import '../utils/html_helper.dart';
 import '../config/app_dimensions.dart';
 import '../widgets/components/custom_button.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/components/bottom_spacer.dart';
-import '../config/app_config.dart';
 import '../services/ad_service.dart';
 import '../models/ad_model.dart';
+import '../widgets/video_startup_placeholder.dart';
 import '../utils/ad_injector.dart';
 import '../widgets/ad_video_page.dart';
 
@@ -66,7 +64,11 @@ class _CoulisseVideoFeedScreenState extends State<CoulisseVideoFeedScreen> {
   }
 
   Future<void> _loadAdsAndInit() async {
-    _ads = await _adService.fetchAds(format: 'portrait');
+    // La vidéo ne doit jamais attendre les pubs : elles sont en général déjà
+    // en cache (préchargées par l'accueil), sinon on démarre sans elles.
+    _ads = await _adService
+        .fetchAds(format: 'portrait')
+        .timeout(const Duration(milliseconds: 800), onTimeout: () => <AdModel>[]);
     _mixedVideos = AdInjector.injectAds<CoulisseExcellence>(widget.videos, _ads);
     
     // adjust initial index to account for injected ads
@@ -176,18 +178,16 @@ class _CoulisseVideoFeedScreenState extends State<CoulisseVideoFeedScreen> {
     if (userId == null) return;
 
     try {
-      final likes = await InteractionApiService.listInteractions(
-        videoId: videoId,
-        type: 'like',
-      );
-
-      final comments = await InteractionApiService.listInteractions(
-        videoId: videoId,
-        type: 'comment',
-      );
+      // En parallèle plutôt que l'un après l'autre.
+      final results = await Future.wait([
+        InteractionApiService.listInteractions(videoId: videoId, type: 'like'),
+        InteractionApiService.listInteractions(videoId: videoId, type: 'comment'),
+      ]);
+      final likes = results[0];
+      final comments = results[1];
 
       final hasLiked =
-          userId != null && likes.any((like) => like.userId == userId);
+          likes.any((like) => like.userId == userId);
 
       if (mounted) {
         setState(() {
@@ -209,21 +209,22 @@ class _CoulisseVideoFeedScreenState extends State<CoulisseVideoFeedScreen> {
 
   void _onPageChanged(int index) {
     final previousIndex = _currentIndex;
-    setState(() {
-      _currentIndex = index;
-    });
-
-    if (_mixedVideos[_currentIndex] is CoulisseExcellence) {
-      _fetchVideoInteractions((_mixedVideos[_currentIndex] as CoulisseExcellence).id);
-    }
 
     // Pause de l'ancienne vidéo
     if (_youtubeControllers[previousIndex] != null) {
       _youtubeControllers[previousIndex]!.pause();
     }
 
-    // Mettre à jour la fenêtre glissante (crée les adjacents, libère les éloignés)
-    _updateControllersWindow(index);
+    // Fenêtre glissante mise à jour AVANT le rebuild, pour que le lecteur de
+    // la nouvelle page soit rendu immédiatement (et non au rebuild suivant).
+    setState(() {
+      _currentIndex = index;
+      _updateControllersWindow(index);
+    });
+
+    if (_mixedVideos[_currentIndex] is CoulisseExcellence) {
+      _fetchVideoInteractions((_mixedVideos[_currentIndex] as CoulisseExcellence).id);
+    }
 
     // Lecture instantanée de la vidéo active
     if (_youtubeControllers[index] != null) {
@@ -829,7 +830,7 @@ class _VideoPageState extends State<_VideoPage>
             ),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.8), // Noir transparent
+              color: Colors.black.withValues(alpha: 0.8), // Noir transparent
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white24, width: 1),
             ),
@@ -953,6 +954,11 @@ class _VideoPageState extends State<_VideoPage>
             ),
           ),
 
+        VideoStartupPlaceholder(
+          controller: widget.youtubeController,
+          youtubeVideoId: widget.video.youtubeVideoId,
+        ),
+
         // Transient Play/Pause Overlay Icon
         if (_showPlayPauseOverlay)
           IgnorePointer(
@@ -1045,7 +1051,7 @@ class _VideoPageState extends State<_VideoPage>
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -1435,7 +1441,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                     borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0288D1).withOpacity(0.3),
+                        color: const Color(0xFF0288D1).withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -1982,7 +1988,7 @@ class _RatingSheetState extends State<_RatingSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.2),
+                      color: Colors.green.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Row(

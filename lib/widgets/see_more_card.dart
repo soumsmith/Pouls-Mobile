@@ -15,7 +15,7 @@ class SeeMoreCard extends StatelessWidget {
   final double? height;
 
   const SeeMoreCard({
-    Key? key,
+    super.key,
     required this.cardColor,
     required this.borderColor,
     required this.iconColor,
@@ -27,7 +27,7 @@ class SeeMoreCard extends StatelessWidget {
     required this.icon,
     this.width,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

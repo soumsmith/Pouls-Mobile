@@ -467,8 +467,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
     if (s.contains('histoir')) return Icons.public_outlined;
     if (s.contains('phys')) return Icons.science_outlined;
     if (s.contains('angl')) return Icons.language_outlined;
-    if (s.contains('sport') || s.contains('eps'))
+    if (s.contains('sport') || s.contains('eps')) {
       return Icons.sports_soccer_outlined;
+    }
     if (s.contains('mus')) return Icons.music_note_outlined;
     if (s.contains('art')) return Icons.palette_outlined;
     if (s.contains('arab')) return Icons.translate_outlined;
@@ -617,8 +618,8 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                     border: Border(
                       top: BorderSide(
                         color: isDark
-                            ? Colors.white.withOpacity(0.05)
-                            : Colors.black.withOpacity(0.05),
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.black.withValues(alpha: 0.05),
                       ),
                     ),
                   ),
@@ -870,9 +871,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.screenOrange.withOpacity(0.12),
+        color: AppColors.screenOrange.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.screenOrange.withOpacity(0.3)),
+        border: Border.all(color: AppColors.screenOrange.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -907,9 +908,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.screenOrange.withOpacity(0.12),
+            color: AppColors.screenOrange.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.screenOrange.withOpacity(0.3)),
+            border: Border.all(color: AppColors.screenOrange.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1034,12 +1035,12 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.screenOrange.withOpacity(0.2),
+          color: AppColors.screenOrange.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.screenOrange.withOpacity(0.1),
+            color: AppColors.screenOrange.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1055,7 +1056,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
@@ -1097,7 +1098,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ],
@@ -1115,7 +1116,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ],
@@ -1128,7 +1129,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
             ],
           ),
           const SizedBox(height: 8),
-          Container(height: 1, color: Colors.white.withOpacity(0.3)),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -1148,9 +1149,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1161,7 +1162,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(icon, color: Colors.white, size: 12),
@@ -1181,7 +1182,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                 ),
               ),
               const Spacer(),
@@ -1193,7 +1194,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               letterSpacing: 0.1,
             ),
           ),
@@ -1212,10 +1213,10 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -1230,7 +1231,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: AppColors.screenOrange.withOpacity(0.1),
+                  color: AppColors.screenOrange.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(icon, color: AppColors.screenOrange, size: 12),
@@ -1250,7 +1251,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.screenOrange.withOpacity(0.9),
+                  color: AppColors.screenOrange.withValues(alpha: 0.9),
                 ),
               ),
               const Spacer(),
@@ -1280,17 +1281,17 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.primary.withOpacity(0.1),
-            AppColors.primary.withOpacity(0.05),
+            AppColors.primary.withValues(alpha: 0.1),
+            AppColors.primary.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withOpacity(0.2), width: 1),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 1),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.primary.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1305,7 +1306,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.bar_chart, color: Colors.white, size: 16),
@@ -1346,7 +1347,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Container(
+      child: SizedBox(
         width: (sortedMatieres.length * 35.0).clamp(300.0, double.infinity),
         height: 180,
         child: BarChart(
@@ -1486,7 +1487,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -1509,7 +1510,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1581,7 +1582,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: isExpanded
-                  ? Border.all(color: AppColors.primary.withOpacity(0.4), width: 1.2)
+                  ? Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 1.2)
                   : null,
             ),
             child: Column(
@@ -1593,7 +1594,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.1),
+                        color: Colors.grey.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
@@ -1633,9 +1634,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: color.withOpacity(0.3)),
+                        border: Border.all(color: color.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         avg.toStringAsFixed(2),
@@ -1826,7 +1827,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.screenDividerThemed(context).withOpacity(0.3),
+        color: AppColors.screenDividerThemed(context).withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -1859,9 +1860,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: color.withOpacity(0.3)),
+              border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
             child: Text(
               scoreLabel,
@@ -1891,7 +1892,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.screenDividerThemed(context).withOpacity(0.3),
+          color: AppColors.screenDividerThemed(context).withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -1923,9 +1924,9 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
@@ -1937,7 +1938,7 @@ class _NotesScreenJsonState extends State<NotesScreenJson>
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 11, color: color.withOpacity(0.7), fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: 11, color: color.withValues(alpha: 0.7), fontWeight: FontWeight.w500),
           ),
         ],
       ),

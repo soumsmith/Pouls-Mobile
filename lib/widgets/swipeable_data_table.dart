@@ -110,7 +110,7 @@ class SwipeableDataTable extends StatelessWidget {
                   separatorBuilder: (context, index) => Divider(
                     height: 1,
                     thickness: 1,
-                    color: AppColors.getBorderColor(isDarkMode).withOpacity(0.5),
+                    color: AppColors.getBorderColor(isDarkMode).withValues(alpha: 0.5),
                   ),
                   itemBuilder: (context, index) {
                     final row = rows[index];

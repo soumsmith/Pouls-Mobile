@@ -2,13 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'package:parents_responsable/config/app_config.dart';
 
-import 'dart:ui';
 import 'dart:convert';
 import 'package:parents_responsable/utils/app_http.dart' as http;
 import '../widgets/bottom_sheets/reusable_bottom_sheet.dart';
 import '../widgets/privilege_guard.dart';
-import '../widgets/module_guard.dart';
-import '../services/module_access_service.dart';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,19 +21,15 @@ import '../widgets/share_bottom_sheet.dart';
 import '../widgets/components/bottom_spacer.dart';
 import '../config/app_dimensions.dart';
 import '../models/child.dart';
-import '../models/gestion_presence_eleve_entry.dart';
 import '../services/database_service.dart';
 import '../services/connectivity_service.dart';
-import '../services/gestion_presence_eleve_service.dart';
 import '../services/consultation_api_service.dart';
 import '../models/eleve_consultation.dart';
 import 'package:path_provider/path_provider.dart';
 import '../utils/child_photo.dart';
-import '../services/notification_service.dart';
 import '../services/text_size_service.dart';
 import '../services/theme_service.dart';
 import '../services/home_background_service.dart';
-import '../services/integration_request_service.dart';
 import '../services/auth_service.dart';
 import '../utils/auth_guard.dart';
 import '../utils/notification_helper.dart';
@@ -45,7 +38,6 @@ import '../services/recommendation_service.dart';
 import '../services/country_service.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/custom_loader.dart';
-import '../widgets/search_bar_widget.dart';
 import '../widgets/conditional_showcase.dart';
 import '../config/app_colors.dart';
 import '../widgets/image_menu_card_external_title.dart';
@@ -53,20 +45,13 @@ import '../widgets/components/section_row.dart';
 import '../widgets/components/custom_error_state.dart';
 import '../widgets/recommendation_bottom_sheet.dart';
 import 'package:showcaseview/showcaseview.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'shop_screen.dart';
 import 'profile_screen.dart';
 import 'subscription_screen.dart';
 import 'add_child_screen.dart';
-import 'inscription_screen.dart' as inscription;
-import '../widgets/payment_bottom_sheet.dart';
-import '../services/paiement_service.dart';
 import '../services/group_message_service.dart';
 import '../services/message_service.dart';
-import '../services/echeance_service.dart';
 import '../models/group_message.dart';
 import '../models/echeance_notification.dart';
-import '../widgets/bottom_sheets/inscription_bottom_sheet.dart';
 import '../widgets/bottom_fade_gradient.dart';
 import '../widgets/see_more_card.dart';
 import '../services/coulisse_excellence_service.dart';
@@ -93,12 +78,9 @@ import '../services/astuce_conseil_service.dart';
 import '../models/astuce_conseil.dart';
 import 'tips_advice_screen.dart';
 import 'tips_advice_detail_screen.dart';
-import '../widgets/ad_widget.dart';
 import '../widgets/home_ad_banner.dart';
 import '../services/version_update_service.dart';
 import '../models/version_check_result.dart';
-import '../widgets/version_update_dialog.dart';
-import 'force_update_screen.dart';
 
 // ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
 const _kDarkBg = Color(0xFF0F0F14);
@@ -150,7 +132,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _AnimatedEmptyChildrenMessage extends StatefulWidget {
-  const _AnimatedEmptyChildrenMessage({super.key});
+  const _AnimatedEmptyChildrenMessage();
 
   @override
   State<_AnimatedEmptyChildrenMessage> createState() =>
@@ -201,7 +183,7 @@ class _AnimatedEmptyChildrenMessageState
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.15),
+                  color: Colors.orange.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -251,7 +233,7 @@ class _AnimatedEmptyChildrenMessageState
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -355,10 +337,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final ValueNotifier<int> _selectedChildIndexNotifier = ValueNotifier<int>(0);
 
   // Variables pour les notifications par enfant
-  Map<String, List<GroupMessage>> _childrenNotifications = {};
-  Map<String, EcheanceNotification?> _childrenEcheances = {};
-  Map<String, bool> _childrenNotificationsLoading = {};
-  Map<String, bool> _childrenEcheancesLoading = {};
+  final Map<String, List<GroupMessage>> _childrenNotifications = {};
+  final Map<String, EcheanceNotification?> _childrenEcheances = {};
+  final Map<String, bool> _childrenNotificationsLoading = {};
+  final Map<String, bool> _childrenEcheancesLoading = {};
 
   List<_FlashInfoItem> _presenceBannerItems = [];
   final Set<String> _dismissedPresenceBannerItemKeys = {};
@@ -1626,6 +1608,7 @@ class _HomeScreenState extends State<HomeScreen> {
         (video.id % 3) == 0; // 1 chance sur 3 d'afficher la localisation
 
     return {
+      'video': video,
       'title': video.titre.isNotEmpty
           ? normalizeStylizedText(video.titre)
           : 'École Excellence',
@@ -1658,9 +1641,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Gérer l'action sur une école (lire la vidéo)
   void _handleSchoolAction(Map<String, dynamic> schoolData) {
-    // Trouver la vidéo correspondante dans la liste
-    final videoIndex = _coulisseVideos.indexWhere(
-      (video) => video.titre == schoolData['title'] as String,
+    // Par identité et non par titre : le titre affiché est normalisé
+    // (normalizeStylizedText) et ne correspond plus au titre brut.
+    final videoIndex = _coulisseVideos.indexOf(
+      schoolData['video'] as CoulisseExcellence,
     );
 
     if (videoIndex != -1) {
@@ -2424,7 +2408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _getFormattedDate(),
                     style: TextStyle(
                       fontSize: _textSizeService.getScaledFontSize(11),
-                      color: Colors.white.withOpacity(0.75),
+                      color: Colors.white.withValues(alpha: 0.75),
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.3,
                     ),
@@ -2436,7 +2420,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         '•',
                         style: TextStyle(
                           fontSize: _textSizeService.getScaledFontSize(11),
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                         ),
                       ),
                     ),
@@ -2444,7 +2428,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       countryDisplay,
                       style: TextStyle(
                         fontSize: _textSizeService.getScaledFontSize(11),
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
                       ),
@@ -2563,14 +2547,14 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.settingsGreen.withOpacity(0.3),
+            AppColors.settingsGreen.withValues(alpha: 0.3),
             Colors.transparent,
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         border: Border.all(
-          color: AppColors.settingsGreen.withOpacity(0.3),
+          color: AppColors.settingsGreen.withValues(alpha: 0.3),
           width: 0.5,
         ),
         borderRadius: BorderRadius.circular(13),
@@ -2736,7 +2720,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.screenOrange.withOpacity(0.15),
+                      color: AppColors.screenOrange.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -2752,7 +2736,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.screenOrange.withOpacity(0.1),
+                      color: AppColors.screenOrange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -2865,7 +2849,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.screenOrange.withOpacity(0.3),
+                      color: AppColors.screenOrange.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -2910,7 +2894,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 color: currentIndex == index
                     ? AppColors.homeTextSecondary(context)
-                    : AppColors.homeTextSecondary(context).withOpacity(0.3),
+                    : AppColors.homeTextSecondary(context).withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -2949,7 +2933,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   color: currentIndex == index
                       ? dotColor
-                      : dotColor.withOpacity(0.3),
+                      : dotColor.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -3222,7 +3206,7 @@ class _HomeScreenState extends State<HomeScreen> {
               255,
               255,
               255,
-            ).withOpacity(0.15),
+            ).withValues(alpha: 0.15),
             seeMoreTextColor: const Color.fromARGB(255, 255, 255, 255),
           ),
           const SizedBox(height: 8),
@@ -3309,7 +3293,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ? _kOrange
                               : (isBlackBackground
                                   ? _kDarkBorder
-                                  : Colors.white.withOpacity(0.7)),
+                                  : Colors.white.withValues(alpha: 0.7)),
                           width: 2.5,
                         ),
                       ),
@@ -3318,7 +3302,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? Image(
                                 image: childPhotoProvider(child.photoUrl!),
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
+                                errorBuilder: (_, _, _) =>
                                     _defaultChildIcon(),
                               )
                             : _defaultChildIcon(),
@@ -3416,7 +3400,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // fond noir (peu visibles sinon), blancs sur les dégradés colorés.
     final isBlackBackground =
         _homeBackgroundService.style == HomeBackgroundStyle.black;
-    final borderColor = isBlackBackground ? _kDarkBorder : Colors.white.withOpacity(0.7);
+    final borderColor = isBlackBackground ? _kDarkBorder : Colors.white.withValues(alpha: 0.7);
     final labelColor = isBlackBackground ? _kTextSecondary : Colors.white;
 
     final addChildCard = GestureDetector(
@@ -3494,7 +3478,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: AppDimensions.getChildImageSize(context),
                         height: AppDimensions.getChildImageSize(context),
                         decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.1),
+                          color: Colors.grey.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                           border: Border.all(color: borderColor, width: 2),
                         ),
@@ -3508,7 +3492,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 226,
                                 226,
                                 240,
-                              ).withOpacity(0.3),
+                              ).withValues(alpha: 0.3),
                               size:
                                   AppDimensions.getChildImageSize(context) *
                                   0.33,
@@ -3878,7 +3862,7 @@ class _HomeScreenState extends State<HomeScreen> {
       doubleBorderGap: doubleBorderGap,
       color: color,
       backgroundColor: isDark
-          ? backgroundColor.withOpacity(0.15)
+          ? backgroundColor.withValues(alpha: 0.15)
           : backgroundColor,
       textColor: isDark ? Colors.white : textColor,
       actionText: actionText,
@@ -3930,8 +3914,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final currentUser = AuthService.instance.getCurrentUser();
     if (currentUser == null) return '?';
 
-    final firstName = currentUser.firstName?.trim() ?? '';
-    final lastName = currentUser.lastName?.trim() ?? '';
+    final firstName = currentUser.firstName.trim() ?? '';
+    final lastName = currentUser.lastName.trim() ?? '';
 
     if (firstName.isNotEmpty && lastName.isNotEmpty) {
       return '${firstName[0]}${lastName[0]}'.toUpperCase();
@@ -4056,13 +4040,12 @@ class _PulsingNotificationButton extends StatefulWidget {
   final bool isPulsing;
 
   const _PulsingNotificationButton({
-    Key? key,
     required this.icon,
     required this.onTap,
     this.showBadge = false,
     this.badgeCount = 0,
     this.isPulsing = false,
-  }) : super(key: key);
+  });
 
   @override
   _PulsingNotificationButtonState createState() =>

@@ -11,9 +11,6 @@ import '../widgets/components/bottom_spacer.dart';
 import '../widgets/filter_row_widget.dart';
 import 'blog_detail_screen.dart';
 import '../widgets/custom_sliver_app_bar.dart';
-import '../widgets/searchable_dropdown.dart';
-import '../widgets/components/custom_date_input.dart';
-import '../widgets/components/custom_text_input.dart';
 import '../widgets/main_screen_wrapper.dart';
 import '../widgets/advanced_filters_form.dart';
 import '../widgets/components/custom_error_state.dart';
@@ -357,7 +354,7 @@ class _AllBlogsScreenState extends State<AllBlogsScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.screenSurfaceThemed(context).withOpacity(0.0),
+                      AppColors.screenSurfaceThemed(context).withValues(alpha: 0.0),
                       AppColors.screenSurfaceThemed(context),
                     ],
                   ),
@@ -785,8 +782,8 @@ class _BlogCard extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  color.withOpacity(0.85),
-                                  color.withOpacity(0.45),
+                                  color.withValues(alpha: 0.85),
+                                  color.withValues(alpha: 0.45),
                                 ],
                               ),
                             ),
@@ -794,7 +791,7 @@ class _BlogCard extends StatelessWidget {
                               child: Icon(
                                 uiData['icon'] as IconData? ?? Icons.article_rounded,
                                 size: 36,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ),
@@ -834,7 +831,7 @@ class _BlogCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 3),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.10),
+                          color: color.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(

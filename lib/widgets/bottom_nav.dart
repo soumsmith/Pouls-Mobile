@@ -394,7 +394,7 @@ class _Badge extends StatelessWidget {
           border: Border.all(color: borderColor, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFF3B2C).withOpacity(0.40),
+              color: const Color(0xFFFF3B2C).withValues(alpha: 0.40),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),

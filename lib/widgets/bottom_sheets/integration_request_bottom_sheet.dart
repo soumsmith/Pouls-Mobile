@@ -6,7 +6,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../config/app_colors.dart';
 import '../../config/app_config.dart';
-import '../../models/code_dren_ecole.dart';
 import '../../services/ecole_eleve_service.dart';
 import '../../services/text_size_service.dart';
 import '../../services/theme_service.dart';
@@ -408,7 +407,7 @@ class _IntegrationRequestFormState extends State<_IntegrationRequestForm> {
                         boxShadow: isActive
                             ? [
                                 BoxShadow(
-                                  color: AppColors.integrationBlue.withOpacity(0.25),
+                                  color: AppColors.integrationBlue.withValues(alpha: 0.25),
                                   blurRadius: 4,
                                   spreadRadius: 1,
                                 ),
@@ -416,7 +415,7 @@ class _IntegrationRequestFormState extends State<_IntegrationRequestForm> {
                             : isCompleted
                             ? [
                                 BoxShadow(
-                                  color: Colors.green.withOpacity(0.25),
+                                  color: Colors.green.withValues(alpha: 0.25),
                                   blurRadius: 4,
                                   spreadRadius: 1,
                                 ),
@@ -529,16 +528,16 @@ class _IntegrationRequestFormState extends State<_IntegrationRequestForm> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(isDark ? 0.12 : 0.08),
+              color: Colors.green.withValues(alpha: isDark ? 0.12 : 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.green.withOpacity(0.3)),
+              border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.15),
+                    color: Colors.green.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -608,7 +607,7 @@ class _IntegrationRequestFormState extends State<_IntegrationRequestForm> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF0F0),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.2)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -827,7 +826,7 @@ class _IntegrationRequestFormState extends State<_IntegrationRequestForm> {
           decoration: BoxDecoration(
             color: const Color(0xFFE8F5E8),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF4CAF50).withOpacity(0.2)),
+            border: Border.all(color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
           ),
           child: const Row(
             children: [

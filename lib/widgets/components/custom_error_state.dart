@@ -134,7 +134,7 @@ class _CustomErrorStateState extends State<CustomErrorState> with SingleTickerPr
                   height: 64,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: activeIconColor.withOpacity(isDark ? 0.15 : 0.08),
+                    color: activeIconColor.withValues(alpha: isDark ? 0.15 : 0.08),
                   ),
                   child: Center(
                     child: Container(
@@ -142,7 +142,7 @@ class _CustomErrorStateState extends State<CustomErrorState> with SingleTickerPr
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: activeIconColor.withOpacity(isDark ? 0.25 : 0.15),
+                        color: activeIconColor.withValues(alpha: isDark ? 0.25 : 0.15),
                       ),
                       child: Icon(
                         widget.icon,

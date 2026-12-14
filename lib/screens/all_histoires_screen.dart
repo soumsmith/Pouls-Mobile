@@ -222,10 +222,10 @@ class _AllHistoiresScreenState extends State<AllHistoiresScreen> {
                           if (index == _histoires.length && _hasMore) {
                             return SeeMoreCard(
                               cardColor: AppColors.screenCardThemed(context),
-                              borderColor: kHistoireAccentColor.withOpacity(0.3),
+                              borderColor: kHistoireAccentColor.withValues(alpha: 0.3),
                               iconColor: kHistoireAccentColor,
                               textColor: kHistoireAccentColor,
-                              subtitleColor: kHistoireAccentColor.withOpacity(0.5),
+                              subtitleColor: kHistoireAccentColor.withValues(alpha: 0.5),
                               title: _isLoadingMore ? 'Chargement...' : 'Voir plus',
                               subtitle: _isLoadingMore ? '' : 'd\'histoires',
                               onTap: _isLoadingMore ? () {} : _loadMoreHistoires,

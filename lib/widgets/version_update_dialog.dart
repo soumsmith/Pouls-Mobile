@@ -10,10 +10,10 @@ class VersionUpdateDialog extends StatelessWidget {
   final VoidCallback onDismiss;
 
   const VersionUpdateDialog({
-    Key? key,
+    super.key,
     required this.result,
     required this.onDismiss,
-  }) : super(key: key);
+  });
 
   Future<void> _launchStoreUrl() async {
     String url = result.storeUrl;
@@ -47,7 +47,7 @@ class VersionUpdateDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -90,7 +90,7 @@ class VersionUpdateDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     height: 1.4,
                   ),
                 ),
@@ -123,7 +123,7 @@ class VersionUpdateDialog extends StatelessWidget {
                         children: [
                           Text(
                             'Nouvelle',
-                            style: TextStyle(fontSize: 11, color: AppColors.shopBlue.withOpacity(0.8), fontWeight: FontWeight.bold),
+                            style: TextStyle(fontSize: 11, color: AppColors.shopBlue.withValues(alpha: 0.8), fontWeight: FontWeight.bold),
                           ),
                           Text(
                             result.latestVersion,
@@ -142,9 +142,9 @@ class VersionUpdateDialog extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.shopBlue.withOpacity(0.05),
+                      color: AppColors.shopBlue.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.shopBlue.withOpacity(0.1)),
+                      border: Border.all(color: AppColors.shopBlue.withValues(alpha: 0.1)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +191,7 @@ class VersionUpdateDialog extends StatelessWidget {
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           backgroundColor: isDark
-                              ? Colors.white.withOpacity(0.08)
+                              ? Colors.white.withValues(alpha: 0.08)
                               : const Color(0xFFF2F4F7),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30.0),

@@ -331,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 hintStyle: TextStyle(
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onSurface.withOpacity(0.5),
+                                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                                   fontSize: 13,
                                 ),
                                 border: OutlineInputBorder(
@@ -403,7 +403,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : Icons.visibility,
                             color: Theme.of(
                               context,
-                            ).colorScheme.onSurface.withOpacity(0.7),
+                            ).colorScheme.onSurface.withValues(alpha: 0.7),
                             size: isTablet ? 24.0 : 20.0,
                           ),
                           onPressed: () {
@@ -451,7 +451,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ? [
                                             BoxShadow(
                                               color: AppColors.primary
-                                                  .withOpacity(0.3),
+                                                  .withValues(alpha: 0.3),
                                               blurRadius: 4,
                                               offset: const Offset(0, 2),
                                             ),
@@ -524,7 +524,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             elevation: 0,
                             shadowColor: Colors.transparent,
                             backgroundColor: isDark
-                                ? Colors.white.withOpacity(0.08)
+                                ? Colors.white.withValues(alpha: 0.08)
                                 : const Color(0xFFF2F4F7),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30.0),
@@ -565,7 +565,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: AppColors.getTextColor(
                               isDark,
                               type: TextType.secondary,
-                            ).withOpacity(0.8),
+                            ).withValues(alpha: 0.8),
                           ),
                           const SizedBox(width: 6),
                           Text(

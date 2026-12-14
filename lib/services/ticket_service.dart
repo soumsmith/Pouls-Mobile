@@ -57,7 +57,7 @@ class TicketService {
       if (response.statusCode == 200) {
         // L'API retourne directement un array, pas un objet wrapper
         final List<dynamic> data = json.decode(response.body);
-        final categories = (data as List)
+        final categories = (data)
             .map((item) => TicketCategory.fromJson(item as Map<String, dynamic>))
             .toList();
         return categories;

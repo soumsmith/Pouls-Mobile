@@ -29,34 +29,39 @@ cd ..
 
 -----------------------------------------------------------------------
 
-les accès sont :
+## Lancer l'application (variables de build)
 
-mail: mous-soum@groupegain.com
-mot de passe  _@26SoumGain
-lien : https://heracles.o2switch.net:2096/webmaillogout.cgi
+Les identifiants du compte de service "Pouls pédagogie" (Notes, Bulletins…)
+ne sont pas versionnés. **Avant le premier lancement** sur une nouvelle
+machine :
 
+1. Copier `lib/config/secrets.example.dart` en `lib/config/secrets.dart`.
+2. Renommer la classe en `Secrets` et renseigner les vraies valeurs
+   (à demander à l'équipe backend).
 
-=====
+`lib/config/secrets.dart` est dans `.gitignore` : ne jamais le commiter. Sans
+ce fichier l'app ne compile pas (volontaire : pas de build où Notes/Bulletins
+échouent silencieusement). Il est lu quel que soit le mode de lancement
+(VS Code, Xcode, Android Studio, `flutter build`).
 
+Options facultatives :
+- `--dart-define=PEDAGOGIE_AUTH_EMAIL=...` / `PEDAGOGIE_AUTH_PASSWORD=...`
+  remplacent les valeurs de `secrets.dart` (utile en CI).
+- `--dart-define=API_BASE_URL=http://10.0.2.2:8889/api` pour un backend local.
 
-Lien : https://play.google.com/console
+-----------------------------------------------------------------------
 
-COMPTE GMAIL POUR PLAYS STORE
+les accès (mail pro, Play Store, iCloud) sont gérés dans le gestionnaire de
+mots de passe de l'équipe — ne plus les stocker en clair ici. Demander
+l'accès à l'administrateur du projet.
 
-Login : devgroupegain@gmail.com
-Mot de passe : _@26SoumGain
+Lien webmail : https://heracles.o2switch.net:2096/webmaillogout.cgi
+Lien Play Console : https://play.google.com/console
 
-
-# =====
-
-COMPTE GMAIL POUR PLAYS STORE
-
-Login : devgroupegain@gmail.com
-Mot de passe : _@26SoumGain
-
-COMPTE iCloud
-mous-soum@groupegain.com
-DevApple@C0mpte!26
+**⚠️ Ces identifiants ont été retirés le 2026-12-14 car ils étaient versionnés
+en clair dans ce fichier depuis plusieurs commits. Ils doivent être considérés
+comme compromis : changer les mots de passe de ces 3 comptes (mail pro, Gmail
+Play Store, iCloud développeur) dès que possible.**
 
 
 

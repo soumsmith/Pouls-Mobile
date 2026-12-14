@@ -123,13 +123,13 @@ class CustomLoader extends StatelessWidget {
   final bool showBackground;
 
   const CustomLoader({
-    Key? key,
+    super.key,
     required this.message,
     this.backgroundColor,
     required this.loaderColor,
     this.size = 56.0,
     this.showBackground = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +162,7 @@ class CustomLoader extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.white.withOpacity(0.9),
+          color: backgroundColor ?? Colors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12),
         ),
         child: content,

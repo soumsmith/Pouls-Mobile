@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/ecole_histoire.dart';
 import '../models/visite_guidee_video.dart';
 import '../widgets/custom_sliver_app_bar.dart';
@@ -24,7 +25,9 @@ class EcoleHistoireDetailScreen extends StatelessWidget {
   void _playVideo(BuildContext context) {
     if (!histoire.isVideo ||
         histoire.youtubeUrl == null ||
-        histoire.youtubeUrl!.isEmpty) return;
+        histoire.youtubeUrl!.isEmpty) {
+      return;
+    }
     final video = VisiteGuideeVideo(
       id: histoire.id,
       typeVideo: 'histoire',
@@ -78,11 +81,11 @@ class EcoleHistoireDetailScreen extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
-                            displayImage,
+                          CachedNetworkImage(
+                            imageUrl: displayImage,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: kHistoireAccentColor.withOpacity(0.15),
+                            errorWidget: (_, _, _) => Container(
+                              color: kHistoireAccentColor.withValues(alpha: 0.15),
                               child: const Center(
                                 child: Icon(Icons.auto_stories_rounded, size: 48, color: kHistoireAccentColor),
                               ),
@@ -94,10 +97,10 @@ class EcoleHistoireDetailScreen extends StatelessWidget {
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.6),
+                                  color: Colors.black.withValues(alpha: 0.6),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.85),
+                                    color: Colors.white.withValues(alpha: 0.85),
                                     width: 2,
                                   ),
                                 ),
@@ -123,7 +126,7 @@ class EcoleHistoireDetailScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: kHistoireAccentColor.withOpacity(0.12),
+                                color: kHistoireAccentColor.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
@@ -187,22 +190,24 @@ class EcoleHistoireDetailScreen extends StatelessWidget {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: histoire.gallery.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 8),
+                            separatorBuilder: (_, _) => const SizedBox(width: 8),
                             itemBuilder: (context, index) {
                               final img = histoire.gallery[index];
                               return GestureDetector(
                                 onTap: () => _openGalleryViewer(context, index),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(
-                                    img.image,
+                                  child: CachedNetworkImage(
+                                    imageUrl: img.image,
                                     width: 90,
                                     height: 90,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
+                                    memCacheWidth: 180,
+                                    memCacheHeight: 180,
+                                    errorWidget: (_, _, _) => Container(
                                       width: 90,
                                       height: 90,
-                                      color: kHistoireAccentColor.withOpacity(0.12),
+                                      color: kHistoireAccentColor.withValues(alpha: 0.12),
                                       child: const Icon(Icons.image_outlined, color: kHistoireAccentColor),
                                     ),
                                   ),
@@ -279,10 +284,10 @@ class _HistoireGalleryDialogState extends State<_HistoireGalleryDialog> {
                   child: InteractiveViewer(
                     minScale: 0.5,
                     maxScale: 4.0,
-                    child: Image.network(
-                      widget.images[index].image,
+                    child: CachedNetworkImage(
+                      imageUrl: widget.images[index].image,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: (_, _, _) => const Icon(
                         Icons.broken_image_outlined,
                         color: Colors.white,
                         size: 64,

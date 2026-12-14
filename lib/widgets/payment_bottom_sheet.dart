@@ -162,12 +162,15 @@ class _PaymentBottomSheetState extends State<PaymentBottomSheet> {
       final data = await widget.loadReservationData!();
       if (data != null && mounted) {
         setState(() {
-          if (data['debutReservation'] != null)
+          if (data['debutReservation'] != null) {
             _debutReservation = data['debutReservation'];
-          if (data['finReservation'] != null)
+          }
+          if (data['finReservation'] != null) {
             _finReservation = data['finReservation'];
-          if (data['montantReservation'] != null)
+          }
+          if (data['montantReservation'] != null) {
             _montantReservation = data['montantReservation'];
+          }
           _updateMontantController();
         });
       }
@@ -334,10 +337,10 @@ class _PaymentBottomSheetState extends State<PaymentBottomSheet> {
                 margin: const EdgeInsets.only(bottom: 20),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50).withOpacity(0.1),
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -381,10 +384,10 @@ class _PaymentBottomSheetState extends State<PaymentBottomSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.error.withOpacity(0.3),
+                      color: AppColors.error.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(

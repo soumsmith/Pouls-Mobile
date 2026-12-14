@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'http_service.dart';
 
 class StatistiquesPresence {

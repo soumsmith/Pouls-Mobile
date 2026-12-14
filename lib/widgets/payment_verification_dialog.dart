@@ -30,7 +30,7 @@ class PaymentVerificationDialog {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.6),
+      barrierColor: Colors.black.withValues(alpha: 0.6),
       builder: (dialogContext) {
         return PopScope(
           canPop: false,
@@ -45,7 +45,7 @@ class PaymentVerificationDialog {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
+                    color: Colors.black.withValues(alpha: 0.15),
                     blurRadius: 30,
                     offset: const Offset(0, 10),
                   ),
@@ -74,7 +74,7 @@ class PaymentVerificationDialog {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -98,7 +98,7 @@ class PaymentVerificationDialog {
                         Text(
                           'Vérification automatique',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.none,
@@ -126,12 +126,12 @@ class PaymentVerificationDialog {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: isDark
-                                ? Colors.white.withOpacity(0.05)
+                                ? Colors.white.withValues(alpha: 0.05)
                                 : const Color(0xFFF8F9FA),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.08)
+                                  ? Colors.white.withValues(alpha: 0.08)
                                   : const Color(0xFFEEEEEE),
                             ),
                           ),
@@ -211,7 +211,7 @@ class PaymentVerificationDialog {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFFF7A3C).withOpacity(0.1),
+            color: const Color(0xFFFF7A3C).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
@@ -242,7 +242,7 @@ class PaymentVerificationDialog {
       child: Divider(
         height: 1,
         color: isDark
-            ? Colors.white.withOpacity(0.06)
+            ? Colors.white.withValues(alpha: 0.06)
             : const Color(0xFFEEEEEE),
       ),
     );

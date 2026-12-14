@@ -10,7 +10,7 @@ class CustomFormButton extends StatelessWidget {
   final double? height;
 
   const CustomFormButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.color,
     this.icon,
@@ -18,7 +18,7 @@ class CustomFormButton extends StatelessWidget {
     this.isLoading = false,
     this.width,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class CustomFormButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              color.withOpacity(0.9),
+              color.withValues(alpha: 0.9),
               color,
             ],
             begin: Alignment.topLeft,
@@ -39,7 +39,7 @@ class CustomFormButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.35),
+              color: color.withValues(alpha: 0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),

@@ -171,7 +171,7 @@ class _AdWidgetState extends State<AdWidget> with TickerProviderStateMixin {
                 GestureDetector(
                   onTap: () => _controller.reverse(),
                   child: Container(
-                    color: Colors.black.withOpacity(0.3 * _controller.value),
+                    color: Colors.black.withValues(alpha: 0.3 * _controller.value),
                   ),
                 ),
               // Le widget de pub lui-même

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import '../services/auth_service.dart';
 import '../services/theme_service.dart';
 import '../services/text_size_service.dart';
 import '../config/app_config.dart';
 import '../config/app_colors.dart';
 import '../config/app_dimensions.dart';
-import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/help_support_screen.dart';
 import '../screens/text_size_screen.dart';
@@ -420,7 +418,7 @@ class _NewSettingsScreenState extends State<NewSettingsScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: item.color.withOpacity(0.1),
+                                  color: item.color.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(item.icon,
@@ -651,8 +649,8 @@ class _NewSettingsScreenState extends State<NewSettingsScreen>
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.06)
-                            : Colors.black.withOpacity(0.04),
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.black.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(

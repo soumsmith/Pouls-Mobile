@@ -277,7 +277,7 @@ class _AllChildrenScreenState extends State<AllChildrenScreen>
           borderRadius: BorderRadius.circular(20),
           boxShadow: AppDimensions.getSettingsCardShadow(context),
           border: Border.all(
-            color: AppColors.screenBorder(context).withOpacity(0.5),
+            color: AppColors.screenBorder(context).withValues(alpha: 0.5),
             width: 1,
           ),
         ),
@@ -292,12 +292,12 @@ class _AllChildrenScreenState extends State<AllChildrenScreen>
                 shape: BoxShape.circle,
                 color: AppColors.screenSurfaceThemed(context),
                 border: Border.all(
-                  color: AppColors.screenOrange.withOpacity(0.3),
+                  color: AppColors.screenOrange.withValues(alpha: 0.3),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.screenOrange.withOpacity(0.1),
+                    color: AppColors.screenOrange.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -308,7 +308,7 @@ class _AllChildrenScreenState extends State<AllChildrenScreen>
                       child: Image(
                         image: childPhotoProvider(child.photoUrl!),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _defaultChildIcon(child),
+                        errorBuilder: (_, _, _) => _defaultChildIcon(child),
                       ),
                     )
                   : _defaultChildIcon(child),
@@ -350,7 +350,7 @@ class _AllChildrenScreenState extends State<AllChildrenScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.screenOrange.withOpacity(0.1),
+                color: AppColors.screenOrange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(

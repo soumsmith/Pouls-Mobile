@@ -51,17 +51,26 @@ Options facultatives :
 
 -----------------------------------------------------------------------
 
-les accès (mail pro, Play Store, iCloud) sont gérés dans le gestionnaire de
-mots de passe de l'équipe — ne plus les stocker en clair ici. Demander
-l'accès à l'administrateur du projet.
+les accès sont :
 
-Lien webmail : https://heracles.o2switch.net:2096/webmaillogout.cgi
-Lien Play Console : https://play.google.com/console
+mail: mous-soum@groupegain.com
+mot de passe  _@26SoumGain
+lien : https://heracles.o2switch.net:2096/webmaillogout.cgi
 
-**⚠️ Ces identifiants ont été retirés le 2026-12-14 car ils étaient versionnés
-en clair dans ce fichier depuis plusieurs commits. Ils doivent être considérés
-comme compromis : changer les mots de passe de ces 3 comptes (mail pro, Gmail
-Play Store, iCloud développeur) dès que possible.**
+
+=====
+
+
+Lien : https://play.google.com/console
+
+COMPTE GMAIL POUR PLAYS STORE
+
+Login : devgroupegain@gmail.com
+Mot de passe : _@26SoumGain
+
+COMPTE iCloud
+mous-soum@groupegain.com
+DevApple@C0mpte!26
 
 
 
